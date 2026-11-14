@@ -1,5 +1,10 @@
 # Sequential MODIS C7 CERES reprocessing
 
+**Complete:** the final job finished November 11, 2026 at 20:11:53 EST
+(November 12 at 01:11:53 UTC). All 265 monthly reports passed and all 64,528
+expected files were verified on November 14. Their current publication root
+is `/CERES/sarb/dfillmor/MODIS/YYYY/MM/DD/`.
+
 David authorized reprocessing the March 2000–March 2022 record on November 6,
 2026, with sequential execution. This campaign publishes the names and compact
 provenance in [PLAN_VARNAME.md](../PLAN_VARNAME.md).
@@ -26,8 +31,8 @@ shared run name `modis_c7_l2_200003_202203_f09_3hr_gls_rho05_ceres`. The first
 and last output paths are:
 
 ```text
-/CERES/sarb/dfillmor/MODIS_VIIRS/grids/modis_c7_l2_200003_202203_f09_3hr_gls_rho05_ceres/2000/03/01/CER_AOD-3hr-f09_MODIS-Terra-Aqua.20000301.00000.nc
-/CERES/sarb/dfillmor/MODIS_VIIRS/grids/modis_c7_l2_200003_202203_f09_3hr_gls_rho05_ceres/2022/03/31/CER_AOD-3hr-f09_MODIS-Terra-Aqua.20220331.75600.nc
+/CERES/sarb/dfillmor/MODIS/2000/03/01/CER_AOD-3hr-f09_MODIS-Terra-Aqua.20000301.00000.nc
+/CERES/sarb/dfillmor/MODIS/2022/03/31/CER_AOD-3hr-f09_MODIS-Terra-Aqua.20220331.75600.nc
 ```
 
 The filename describes the configured platforms and remains stable across
@@ -39,6 +44,12 @@ CAM7 reader changes are deferred; a compatibility copy can rename `AOD_mean`
 to `aod_weighted_mean` with `ncrename` as documented in the naming plan.
 
 ## Deployment and sequential submission
+
+The campaign's 45 run configurations now select `ami-modis-c7-ceres` for the
+publication location above. At submission they selected `ami-modis-c7` and
+wrote to `MODIS_VIIRS/grids/<run>/YYYY/MM/DD/`. This location change leaves
+the processing hash unchanged; existing NetCDF configuration snapshots retain
+the original production profile and paths.
 
 Develop, verify, commit and push locally, then fast-forward the clean AMI
 checkout at `$HOME/CERES-SARB-MODIS-VIIRS`. The existing environment is
@@ -111,3 +122,57 @@ SSH. Check progress later with `qstat -u dfillmor` after initializing the
 scheduler, then use monthly metrics and scheduler accounting to verify
 completion. AMI stays at the deployed processing commit while the local
 repository adds this submission record.
+
+## November 14 completion and relocation
+
+Live accounting confirms successful completed executions for all 45 jobs,
+5159343–5159387. Job 5159367 also has an earlier pre-execution `failed=11`
+record with no start/end time; its subsequent execution completed successfully.
+The final job ended November 11 at 20:11:53 EST. No jobs remained in the user's
+queue at the November 14 check.
+
+All **265 months / 8,066 days / 64,528 files** are complete, totaling
+**340,796,454,184 bytes**. Every monthly metric report passed, with zero failed
+days and all eight windows per day. First/last NetCDF contract checks also
+passed. The configured fill policy handled 883 days with missing products
+(865 days missing Aqua and 56 missing Terra, with overlap); file completeness
+does not imply that every source product was available.
+
+David authorized removing `/CERES/sarb/dfillmor/MODIS/MODIS_180x360.nc` and
+`MODIS_192x288.nc` and publishing the new files directly under
+`/CERES/sarb/dfillmor/MODIS/YYYY/MM/DD/`. The 23 year directories were renamed
+on the same filesystem. A complete before/after inventory matched every file's
+device, inode, byte size and modification time. Both obsolete files and the
+now-empty original CERES run directory were removed. No compatibility symlink
+was created.
+
+The filenames, arrays, attributes and numerical processing history were
+preserved. NetCDF configuration/provenance snapshots still describe the
+original November 6 production paths; the relocation receipt records the
+current location. Support products remain in the existing
+`MODIS_VIIRS/{logs,summaries,evaluation,plots}/<run>/` directories.
+
+Evidence:
+
+- [Completion audit](validation/ami_modis_ceres_20261114_completion.json): all
+  monthly metrics, expected paths/sizes, scheduler accounting and contract
+  spot checks, recorded before relocation.
+- [Relocation receipt](validation/ami_modis_ceres_20261114_relocation.json):
+  source/destination, counts/bytes, matching inventory digests and deleted files.
+- [MODIS-only variable sample](validation/ami_modis_ceres_20261114_variable_sample.json):
+  all eight windows on March 1–3, 2000, July 1–3, 2008 and March 29–31, 2022
+  (72 files). Every sampled header has the same 30 variables and recorded
+  processing hash, including primary `AOD_mean`; none has a VIIRS, SNPP or
+  NOAA variable, including an empty placeholder. This is a representative sample,
+  as David requested, rather than an exhaustive NetCDF header audit.
+- The original remote relocation receipt is
+  `/CERES/sarb/dfillmor/MODIS_VIIRS/logs/modis_c7_l2_200003_202203_f09_3hr_gls_rho05_ceres/relocation_20261114.json`.
+- [Configuration and repository checks](validation/ami_modis_ceres_20261114_checks.json):
+  all 45 configurations load, all 64,528 rendered output paths are unique under
+  the publication root, and the processing hash is unchanged. The 1,101 offline
+  tests, mypy, Black and source/test isort checks pass. Whole-tree isort still
+  flags two pre-existing ignored download helpers under `.cache/`, as recorded
+  at the November 6 submission.
+
+This closes operational completion and relocation. Scientific acceptance and
+uncertainty calibration retain the separate limits documented for the C7 campaign.

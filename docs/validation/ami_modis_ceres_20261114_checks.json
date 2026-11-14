@@ -1,0 +1,48 @@
+{
+  "offline_pytest": {
+    "passed": 1101,
+    "network_deselected": 1,
+    "elapsed_seconds": 261.48,
+    "warning": "Existing NumPy binary-size RuntimeWarning from importlib; no test failures."
+  },
+  "mypy": "Success: no issues found in 67 source files",
+  "black": "Passed; 129 files unchanged",
+  "isort_sources_and_tests": "Passed",
+  "isort_whole_tree": {
+    "passed": false,
+    "pre_existing_ignored_helpers": [
+      ".cache/modis-download-20261019/export_months.py",
+      ".cache/modis-download-20261019/download_months.py"
+    ],
+    "note": "The same ignored helper failures were recorded at November 6 submission; no Python source changes are part of this task."
+  },
+  "campaign_configs": {
+    "loaded": 45,
+    "unique_published_output_paths": 64528,
+    "processing_hash_unchanged": true,
+    "processing_sha256": "a3bc896e1aee74d77287dd573849e76269c8573e078f999c35227049595e515b",
+    "cam_namelist": {
+      "aod_obs_path": "/CERES/sarb/dfillmor/MODIS/",
+      "aod_obs_template": "%y/%m/%d/CER_AOD-3hr-f09_MODIS-Terra-Aqua.%y%m%d.%s.nc"
+    }
+  },
+  "codex_review": {
+    "command": "codex review --uncommitted",
+    "relocation_scope_findings": [],
+    "unrelated_pre_existing_unstaged_findings": [
+      {
+        "priority": "P2",
+        "file": "sarb_aod/monthly.py",
+        "line": 261,
+        "issue": "Monthly cache identity omits evaluation.aod_variant and sample_support."
+      },
+      {
+        "priority": "P2",
+        "file": "sarb_aod/plots/cli.py",
+        "line": 52,
+        "issue": "Monthly plotting suite prefetch does not request its required city asset."
+      }
+    ],
+    "scope": "Task 5.17 commits only profiles, campaign profile selections, documentation and verification evidence; the existing monthly plotting source changes remain unstaged."
+  }
+}

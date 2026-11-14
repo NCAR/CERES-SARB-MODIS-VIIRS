@@ -192,11 +192,30 @@ mac profile's planned `paths.cartopy_data_dir`. Human setup elsewhere:
     `.cache/stage_september_resume.log`; the older `~/Data/logs/` log remains unchanged.
   - Long jobs run detached:
     `screen -dmS <name> zsh -c 'caffeinate -i <cmd> >> <log> 2>&1'`.
-- **Production (AMI)** output root is `/CERES/sarb/dfillmor/MODIS_VIIRS`
-  (user direction, 2026-10-11); archive inputs remain read-only. Develop locally,
+- **Production (AMI):** published MODIS C7 CERES files are in
+  `/CERES/sarb/dfillmor/MODIS/YYYY/MM/DD/` (user direction, 2026-11-14).
+  Logs, summaries, evaluation/plot products and historical runs remain under
+  `/CERES/sarb/dfillmor/MODIS_VIIRS`; archive inputs remain read-only. Develop locally,
   commit/push, then pull `$HOME/CERES-SARB-MODIS-VIIRS` on AMI. The generic
   `config/profiles/ami.yaml` still reads `${SARB_AOD_DATA_ROOT}`. Never hard-code
   machine paths in code; add template fields or profile keys instead.
+  - **Published MODIS C7 record (2026-11-14):** March 2000–March 2022 completed
+    November 11 at 20:11 EST: all 45 jobs ultimately succeeded, all 265 monthly
+    reports passed, and 8,066 days / 64,528 files are present. The CERES campaign
+    now selects `ami-modis-c7-ceres`, which writes directly to
+    `/CERES/sarb/dfillmor/MODIS/{year}/{month}/{day}/` with filenames such as
+    `CER_AOD-3hr-f09_MODIS-Terra-Aqua.20080701.00000.nc`.
+    All files were moved from the CERES run tree below `MODIS_VIIRS/grids/` by
+    same-filesystem year-directory renames; every inode, byte size and modification
+    time was preserved. The old run directory was removed. The two obsolete
+    `/CERES/sarb/dfillmor/MODIS/MODIS_{180x360,192x288}.nc` files were deleted
+    with David's authorization. Recorded NetCDF provenance retains the original
+    production paths and revisions. See `docs/AMI_MODIS_C7_CERES_REPROCESSING.md`
+    and its November 14 completion/relocation evidence.
+    A representative 72-file header sample spanning March 2000, July 2008 and
+    March 2022 has 30 variables per file, with primary `AOD_mean` and no
+    VIIRS/SNPP/NOAA variables or placeholders. David requested representative
+    date ranges rather than an exhaustive header scan.
   - `ami-modis-c7` reads the existing C7 archive; its tracked July run is
     `modis_c7_l2_200807_f09_3hr_gls_rho05.yaml`. On 2026-10-11 it processed
     9,829 granules into 248 validated files (1.2619 GiB); see

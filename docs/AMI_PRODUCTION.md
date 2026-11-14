@@ -1,5 +1,11 @@
 # AMI production and portable monthly driver
 
+The completed [March 2000–March 2022 CERES-format MODIS C7 reprocessing](AMI_MODIS_C7_CERES_REPROCESSING.md)
+is published in `/CERES/sarb/dfillmor/MODIS/YYYY/MM/DD/` as of November 14,
+2026. Its 64,528 files retain their original NetCDF provenance. The campaign's
+`ami-modis-c7-ceres` profile uses this output location; its summaries, logs,
+evaluation and plot products remain below `/CERES/sarb/dfillmor/MODIS_VIIRS`.
+
 The authorized [April 2000–March 2022 MODIS C7 campaign](AMI_MODIS_C7_CAMPAIGN.md)
 uses 22 annual jobs, explicit missing-data outputs and no despeckling.
 

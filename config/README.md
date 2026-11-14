@@ -28,6 +28,18 @@ plots/<run>/
 logs/<run>/
 ```
 
+The March 2000–March 2022 CERES-format MODIS campaign selects
+`ami-modis-c7-ceres`. Since November 14, 2026, its NetCDF output template is:
+
+```text
+/CERES/sarb/dfillmor/MODIS/{year}/{month}/{day}/{stem}.{yyyymmdd}.{sssss}.nc
+```
+
+Its summaries, logs, evaluation and plots retain their locations under
+`/CERES/sarb/dfillmor/MODIS_VIIRS`; the profile's `data_root` continues to name
+that support-product tree. The original `ami-modis-c7` profile still describes
+historical runs. See the [completion and relocation record](../docs/AMI_MODIS_C7_CERES_REPROCESSING.md).
+
 The top-level directory is general; the current AOD-specific filename stem
 continues to identify the current CAM product. Additional future quantities
 can define their own contracts. Source archive files are not copied into this

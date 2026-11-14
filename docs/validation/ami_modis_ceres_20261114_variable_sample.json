@@ -1,0 +1,59 @@
+{
+  "checked_utc": "2026-11-14T21:00:07.865784+00:00",
+  "root": "/CERES/sarb/dfillmor/MODIS",
+  "scope": "Header sample, not an exhaustive NetCDF audit; all eight windows on each of nine sampled days.",
+  "periods": [
+    {
+      "start": "2000-03-01",
+      "end": "2000-03-03"
+    },
+    {
+      "start": "2008-07-01",
+      "end": "2008-07-03"
+    },
+    {
+      "start": "2022-03-29",
+      "end": "2022-03-31"
+    }
+  ],
+  "files_checked": 72,
+  "variable_count": 30,
+  "variables": [
+    "AOD_algorithm_flag_MODIS_COMBINED",
+    "AOD_chi2_per_dof",
+    "AOD_count",
+    "AOD_count_Aqua_DB",
+    "AOD_count_Aqua_DT",
+    "AOD_count_MODIS_COMBINED",
+    "AOD_count_MODIS_COMBINED_DB",
+    "AOD_count_MODIS_COMBINED_DT",
+    "AOD_count_MODIS_COMBINED_MIXED",
+    "AOD_count_Terra_DB",
+    "AOD_count_Terra_DT",
+    "AOD_count_clipped_negative",
+    "AOD_count_negative",
+    "AOD_count_rejected_high",
+    "AOD_count_sigma_missing",
+    "AOD_mean",
+    "AOD_mean_Aqua_DB",
+    "AOD_mean_Aqua_DT",
+    "AOD_mean_MODIS",
+    "AOD_mean_MODIS_COMBINED",
+    "AOD_mean_Terra_DB",
+    "AOD_mean_Terra_DT",
+    "AOD_n_effective",
+    "AOD_uncertainty",
+    "lat",
+    "lat_bnds",
+    "lon",
+    "lon_bnds",
+    "time",
+    "time_bnds"
+  ],
+  "files_with_viirs_snpp_or_noaa_variables": [],
+  "errors": [],
+  "processing_hashes": [
+    "a3bc896e1aee74d77287dd573849e76269c8573e078f999c35227049595e515b"
+  ],
+  "passed": true
+}

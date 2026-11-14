@@ -1,6 +1,6 @@
 # CERES reprocessing: one six-month serial period in a chronological dependency chain.
 # Final March 2022 block covers one month; historical outputs remain unchanged.
-profile: ami-modis-c7
+profile: ami-modis-c7-ceres
 provenance:
   development_agents:
   - tool: Codex

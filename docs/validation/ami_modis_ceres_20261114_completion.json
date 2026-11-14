@@ -1,0 +1,592 @@
+{
+  "checked_utc": "2026-11-14T20:46:15.016087+00:00",
+  "run": "modis_c7_l2_200003_202203_f09_3hr_gls_rho05_ceres",
+  "grid_root": "/CERES/sarb/dfillmor/MODIS_VIIRS/grids/modis_c7_l2_200003_202203_f09_3hr_gls_rho05_ceres",
+  "metrics": {
+    "months": 265,
+    "months_passed": 265,
+    "first_start": "2000-03-01",
+    "last_end": "2022-03-31",
+    "processed_days": 7923,
+    "resumed_days": 143,
+    "failed_days": 0,
+    "reported_day_count": 8066,
+    "missing_reported_days": [],
+    "duplicate_reported_days": [],
+    "extra_reported_days": [],
+    "reported_output_files": 64528,
+    "reported_output_bytes": 340796454184,
+    "day_file_counts": {
+      "8": 8066
+    },
+    "days_with_missing_products": 883,
+    "missing_products_by_product": {
+      "MYD04_L2": 865,
+      "MOD04_L2": 56
+    },
+    "processing_hashes": [
+      "a3bc896e1aee74d77287dd573849e76269c8573e078f999c35227049595e515b"
+    ],
+    "errors": []
+  },
+  "filesystem_inventory": {
+    "expected_files": 64528,
+    "actual_files": 64528,
+    "actual_bytes": 340796454184,
+    "size_matches_metrics": true,
+    "errors": []
+  },
+  "accounting": {
+    "qacct_returncode": 0,
+    "stderr": "",
+    "jobs_found": 46,
+    "missing_jobs": [],
+    "successful_jobs": 45,
+    "jobs": [
+      {
+        "jobnumber": "5159343",
+        "jobname": "c7ceres_200003",
+        "start_time": "11/06/2026 19:32:48.370",
+        "end_time": "11/06/2026 20:58:35.165",
+        "failed": "0",
+        "exit_status": "0",
+        "slots": "1",
+        "ru_wallclock": "5146.795",
+        "hold_jid": "NONE"
+      },
+      {
+        "jobnumber": "5159344",
+        "jobname": "c7ceres_200009",
+        "start_time": "11/06/2026 20:58:35.594",
+        "end_time": "11/06/2026 22:31:53.048",
+        "failed": "0",
+        "exit_status": "0",
+        "slots": "1",
+        "ru_wallclock": "5597.454",
+        "hold_jid": "5159343"
+      },
+      {
+        "jobnumber": "5159345",
+        "jobname": "c7ceres_200103",
+        "start_time": "11/06/2026 22:31:53.672",
+        "end_time": "11/07/2026 00:00:54.077",
+        "failed": "0",
+        "exit_status": "0",
+        "slots": "1",
+        "ru_wallclock": "5340.405",
+        "hold_jid": "5159344"
+      },
+      {
+        "jobnumber": "5159346",
+        "jobname": "c7ceres_200109",
+        "start_time": "11/07/2026 00:00:54.333",
+        "end_time": "11/07/2026 01:30:47.401",
+        "failed": "0",
+        "exit_status": "0",
+        "slots": "1",
+        "ru_wallclock": "5393.068",
+        "hold_jid": "5159345"
+      },
+      {
+        "jobnumber": "5159347",
+        "jobname": "c7ceres_200203",
+        "start_time": "11/07/2026 01:30:47.642",
+        "end_time": "11/07/2026 03:24:48.948",
+        "failed": "0",
+        "exit_status": "0",
+        "slots": "1",
+        "ru_wallclock": "6841.306",
+        "hold_jid": "5159346"
+      },
+      {
+        "jobnumber": "5159348",
+        "jobname": "c7ceres_200209",
+        "start_time": "11/07/2026 03:24:49.177",
+        "end_time": "11/07/2026 06:14:12.297",
+        "failed": "0",
+        "exit_status": "0",
+        "slots": "1",
+        "ru_wallclock": "10163.120",
+        "hold_jid": "5159347"
+      },
+      {
+        "jobnumber": "5159349",
+        "jobname": "c7ceres_200303",
+        "start_time": "11/07/2026 06:14:12.561",
+        "end_time": "11/07/2026 09:07:10.789",
+        "failed": "0",
+        "exit_status": "0",
+        "slots": "1",
+        "ru_wallclock": "10378.228",
+        "hold_jid": "5159348"
+      },
+      {
+        "jobnumber": "5159350",
+        "jobname": "c7ceres_200309",
+        "start_time": "11/07/2026 09:07:12.507",
+        "end_time": "11/07/2026 11:43:23.715",
+        "failed": "0",
+        "exit_status": "0",
+        "slots": "1",
+        "ru_wallclock": "9371.208",
+        "hold_jid": "5159349"
+      },
+      {
+        "jobnumber": "5159351",
+        "jobname": "c7ceres_200403",
+        "start_time": "11/07/2026 11:43:24.086",
+        "end_time": "11/07/2026 14:31:55.742",
+        "failed": "0",
+        "exit_status": "0",
+        "slots": "1",
+        "ru_wallclock": "10111.656",
+        "hold_jid": "5159350"
+      },
+      {
+        "jobnumber": "5159352",
+        "jobname": "c7ceres_200409",
+        "start_time": "11/07/2026 14:31:56.045",
+        "end_time": "11/07/2026 17:14:14.037",
+        "failed": "0",
+        "exit_status": "0",
+        "slots": "1",
+        "ru_wallclock": "9737.992",
+        "hold_jid": "5159351"
+      },
+      {
+        "jobnumber": "5159353",
+        "jobname": "c7ceres_200503",
+        "start_time": "11/07/2026 17:14:14.527",
+        "end_time": "11/07/2026 20:09:28.379",
+        "failed": "0",
+        "exit_status": "0",
+        "slots": "1",
+        "ru_wallclock": "10513.852",
+        "hold_jid": "5159352"
+      },
+      {
+        "jobnumber": "5159354",
+        "jobname": "c7ceres_200509",
+        "start_time": "11/07/2026 20:09:28.645",
+        "end_time": "11/07/2026 23:01:29.102",
+        "failed": "0",
+        "exit_status": "0",
+        "slots": "1",
+        "ru_wallclock": "10320.457",
+        "hold_jid": "5159353"
+      },
+      {
+        "jobnumber": "5159355",
+        "jobname": "c7ceres_200603",
+        "start_time": "11/07/2026 23:01:29.317",
+        "end_time": "11/08/2026 01:58:23.574",
+        "failed": "0",
+        "exit_status": "0",
+        "slots": "1",
+        "ru_wallclock": "10614.257",
+        "hold_jid": "5159354"
+      },
+      {
+        "jobnumber": "5159356",
+        "jobname": "c7ceres_200609",
+        "start_time": "11/08/2026 01:58:23.784",
+        "end_time": "11/08/2026 04:50:02.880",
+        "failed": "0",
+        "exit_status": "0",
+        "slots": "1",
+        "ru_wallclock": "10299.096",
+        "hold_jid": "5159355"
+      },
+      {
+        "jobnumber": "5159357",
+        "jobname": "c7ceres_200703",
+        "start_time": "11/08/2026 04:50:03.131",
+        "end_time": "11/08/2026 07:50:32.698",
+        "failed": "0",
+        "exit_status": "0",
+        "slots": "1",
+        "ru_wallclock": "10829.567",
+        "hold_jid": "5159356"
+      },
+      {
+        "jobnumber": "5159358",
+        "jobname": "c7ceres_200709",
+        "start_time": "11/08/2026 07:50:32.979",
+        "end_time": "11/08/2026 10:42:13.510",
+        "failed": "0",
+        "exit_status": "0",
+        "slots": "1",
+        "ru_wallclock": "10300.531",
+        "hold_jid": "5159357"
+      },
+      {
+        "jobnumber": "5159359",
+        "jobname": "c7ceres_200803",
+        "start_time": "11/08/2026 10:42:13.893",
+        "end_time": "11/08/2026 13:36:35.084",
+        "failed": "0",
+        "exit_status": "0",
+        "slots": "1",
+        "ru_wallclock": "10461.191",
+        "hold_jid": "5159358"
+      },
+      {
+        "jobnumber": "5159360",
+        "jobname": "c7ceres_200809",
+        "start_time": "11/08/2026 13:36:36.599",
+        "end_time": "11/08/2026 16:26:11.136",
+        "failed": "0",
+        "exit_status": "0",
+        "slots": "1",
+        "ru_wallclock": "10174.537",
+        "hold_jid": "5159359"
+      },
+      {
+        "jobnumber": "5159361",
+        "jobname": "c7ceres_200903",
+        "start_time": "11/08/2026 16:26:11.350",
+        "end_time": "11/08/2026 19:20:28.650",
+        "failed": "0",
+        "exit_status": "0",
+        "slots": "1",
+        "ru_wallclock": "10457.300",
+        "hold_jid": "5159360"
+      },
+      {
+        "jobnumber": "5159362",
+        "jobname": "c7ceres_200909",
+        "start_time": "11/08/2026 19:20:28.859",
+        "end_time": "11/08/2026 22:02:00.576",
+        "failed": "0",
+        "exit_status": "0",
+        "slots": "1",
+        "ru_wallclock": "9691.717",
+        "hold_jid": "5159361"
+      },
+      {
+        "jobnumber": "5159363",
+        "jobname": "c7ceres_201003",
+        "start_time": "11/08/2026 22:02:00.764",
+        "end_time": "11/09/2026 00:54:38.660",
+        "failed": "0",
+        "exit_status": "0",
+        "slots": "1",
+        "ru_wallclock": "10357.896",
+        "hold_jid": "5159362"
+      },
+      {
+        "jobnumber": "5159364",
+        "jobname": "c7ceres_201009",
+        "start_time": "11/09/2026 00:54:38.910",
+        "end_time": "11/09/2026 03:48:12.099",
+        "failed": "0",
+        "exit_status": "0",
+        "slots": "1",
+        "ru_wallclock": "10413.189",
+        "hold_jid": "5159363"
+      },
+      {
+        "jobnumber": "5159365",
+        "jobname": "c7ceres_201103",
+        "start_time": "11/09/2026 03:48:12.985",
+        "end_time": "11/09/2026 06:46:41.713",
+        "failed": "0",
+        "exit_status": "0",
+        "slots": "1",
+        "ru_wallclock": "10708.728",
+        "hold_jid": "5159364"
+      },
+      {
+        "jobnumber": "5159366",
+        "jobname": "c7ceres_201109",
+        "start_time": "11/09/2026 06:46:42.782",
+        "end_time": "11/09/2026 09:31:35.192",
+        "failed": "0",
+        "exit_status": "0",
+        "slots": "1",
+        "ru_wallclock": "9892.410",
+        "hold_jid": "5159365"
+      },
+      {
+        "jobnumber": "5159367",
+        "jobname": "c7ceres_201203",
+        "start_time": "-/-",
+        "end_time": "-/-",
+        "failed": "11  : before job",
+        "exit_status": "0",
+        "slots": "1",
+        "ru_wallclock": "0.000",
+        "hold_jid": "5159366"
+      },
+      {
+        "jobnumber": "5159367",
+        "jobname": "c7ceres_201203",
+        "start_time": "11/09/2026 13:10:16.001",
+        "end_time": "11/09/2026 14:04:12.242",
+        "failed": "0",
+        "exit_status": "0",
+        "slots": "1",
+        "ru_wallclock": "3236.241",
+        "hold_jid": "5159366"
+      },
+      {
+        "jobnumber": "5159368",
+        "jobname": "c7ceres_201209",
+        "start_time": "11/09/2026 14:04:14.697",
+        "end_time": "11/09/2026 16:41:20.118",
+        "failed": "0",
+        "exit_status": "0",
+        "slots": "1",
+        "ru_wallclock": "9425.421",
+        "hold_jid": "5159367"
+      },
+      {
+        "jobnumber": "5159369",
+        "jobname": "c7ceres_201303",
+        "start_time": "11/09/2026 16:41:23.183",
+        "end_time": "11/09/2026 19:34:40.096",
+        "failed": "0",
+        "exit_status": "0",
+        "slots": "1",
+        "ru_wallclock": "10396.913",
+        "hold_jid": "5159368"
+      },
+      {
+        "jobnumber": "5159370",
+        "jobname": "c7ceres_201309",
+        "start_time": "11/09/2026 19:34:40.501",
+        "end_time": "11/09/2026 22:35:12.688",
+        "failed": "0",
+        "exit_status": "0",
+        "slots": "1",
+        "ru_wallclock": "10832.187",
+        "hold_jid": "5159369"
+      },
+      {
+        "jobnumber": "5159371",
+        "jobname": "c7ceres_201403",
+        "start_time": "11/09/2026 22:35:13.923",
+        "end_time": "11/10/2026 01:22:17.562",
+        "failed": "0",
+        "exit_status": "0",
+        "slots": "1",
+        "ru_wallclock": "10023.639",
+        "hold_jid": "5159370"
+      },
+      {
+        "jobnumber": "5159372",
+        "jobname": "c7ceres_201409",
+        "start_time": "11/10/2026 01:22:17.808",
+        "end_time": "11/10/2026 04:12:58.326",
+        "failed": "0",
+        "exit_status": "0",
+        "slots": "1",
+        "ru_wallclock": "10240.518",
+        "hold_jid": "5159371"
+      },
+      {
+        "jobnumber": "5159373",
+        "jobname": "c7ceres_201503",
+        "start_time": "11/10/2026 04:12:59.596",
+        "end_time": "11/10/2026 07:05:40.468",
+        "failed": "0",
+        "exit_status": "0",
+        "slots": "1",
+        "ru_wallclock": "10360.872",
+        "hold_jid": "5159372"
+      },
+      {
+        "jobnumber": "5159374",
+        "jobname": "c7ceres_201509",
+        "start_time": "11/10/2026 07:05:40.782",
+        "end_time": "11/10/2026 09:49:54.032",
+        "failed": "0",
+        "exit_status": "0",
+        "slots": "1",
+        "ru_wallclock": "9853.250",
+        "hold_jid": "5159373"
+      },
+      {
+        "jobnumber": "5159375",
+        "jobname": "c7ceres_201603",
+        "start_time": "11/10/2026 09:49:55.874",
+        "end_time": "11/10/2026 12:48:44.164",
+        "failed": "0",
+        "exit_status": "0",
+        "slots": "1",
+        "ru_wallclock": "10728.290",
+        "hold_jid": "5159374"
+      },
+      {
+        "jobnumber": "5159376",
+        "jobname": "c7ceres_201609",
+        "start_time": "11/10/2026 12:48:45.404",
+        "end_time": "11/10/2026 15:38:55.073",
+        "failed": "0",
+        "exit_status": "0",
+        "slots": "1",
+        "ru_wallclock": "10209.669",
+        "hold_jid": "5159375"
+      },
+      {
+        "jobnumber": "5159377",
+        "jobname": "c7ceres_201703",
+        "start_time": "11/10/2026 15:38:56.696",
+        "end_time": "11/10/2026 18:49:34.330",
+        "failed": "0",
+        "exit_status": "0",
+        "slots": "1",
+        "ru_wallclock": "11437.634",
+        "hold_jid": "5159376"
+      },
+      {
+        "jobnumber": "5159378",
+        "jobname": "c7ceres_201709",
+        "start_time": "11/10/2026 18:49:34.548",
+        "end_time": "11/10/2026 21:43:46.352",
+        "failed": "0",
+        "exit_status": "0",
+        "slots": "1",
+        "ru_wallclock": "10451.804",
+        "hold_jid": "5159377"
+      },
+      {
+        "jobnumber": "5159379",
+        "jobname": "c7ceres_201803",
+        "start_time": "11/10/2026 21:43:47.166",
+        "end_time": "11/11/2026 00:29:11.586",
+        "failed": "0",
+        "exit_status": "0",
+        "slots": "1",
+        "ru_wallclock": "9924.420",
+        "hold_jid": "5159378"
+      },
+      {
+        "jobnumber": "5159380",
+        "jobname": "c7ceres_201809",
+        "start_time": "11/11/2026 00:29:11.903",
+        "end_time": "11/11/2026 03:13:54.473",
+        "failed": "0",
+        "exit_status": "0",
+        "slots": "1",
+        "ru_wallclock": "9882.570",
+        "hold_jid": "5159379"
+      },
+      {
+        "jobnumber": "5159381",
+        "jobname": "c7ceres_201903",
+        "start_time": "11/11/2026 03:13:54.689",
+        "end_time": "11/11/2026 06:12:12.820",
+        "failed": "0",
+        "exit_status": "0",
+        "slots": "1",
+        "ru_wallclock": "10698.131",
+        "hold_jid": "5159380"
+      },
+      {
+        "jobnumber": "5159382",
+        "jobname": "c7ceres_201909",
+        "start_time": "11/11/2026 06:12:13.101",
+        "end_time": "11/11/2026 09:04:33.905",
+        "failed": "0",
+        "exit_status": "0",
+        "slots": "1",
+        "ru_wallclock": "10340.804",
+        "hold_jid": "5159381"
+      },
+      {
+        "jobnumber": "5159383",
+        "jobname": "c7ceres_202003",
+        "start_time": "11/11/2026 09:04:34.678",
+        "end_time": "11/11/2026 11:50:05.984",
+        "failed": "0",
+        "exit_status": "0",
+        "slots": "1",
+        "ru_wallclock": "9931.306",
+        "hold_jid": "5159382"
+      },
+      {
+        "jobnumber": "5159384",
+        "jobname": "c7ceres_202009",
+        "start_time": "11/11/2026 11:50:06.893",
+        "end_time": "11/11/2026 14:23:54.942",
+        "failed": "0",
+        "exit_status": "0",
+        "slots": "1",
+        "ru_wallclock": "9228.049",
+        "hold_jid": "5159383"
+      },
+      {
+        "jobnumber": "5159385",
+        "jobname": "c7ceres_202103",
+        "start_time": "11/11/2026 14:23:55.128",
+        "end_time": "11/11/2026 17:03:45.791",
+        "failed": "0",
+        "exit_status": "0",
+        "slots": "1",
+        "ru_wallclock": "9590.663",
+        "hold_jid": "5159384"
+      },
+      {
+        "jobnumber": "5159386",
+        "jobname": "c7ceres_202109",
+        "start_time": "11/11/2026 17:03:45.995",
+        "end_time": "11/11/2026 19:42:38.167",
+        "failed": "0",
+        "exit_status": "0",
+        "slots": "1",
+        "ru_wallclock": "9532.172",
+        "hold_jid": "5159385"
+      },
+      {
+        "jobnumber": "5159387",
+        "jobname": "c7ceres_202203",
+        "start_time": "11/11/2026 19:42:38.381",
+        "end_time": "11/11/2026 20:11:53.015",
+        "failed": "0",
+        "exit_status": "0",
+        "slots": "1",
+        "ru_wallclock": "1754.634",
+        "hold_jid": "5159386"
+      }
+    ],
+    "distinct_jobs": 45,
+    "successful_distinct_jobs": 45,
+    "note": "Job 5159367 has a pre-execution failed=11 record with no start/end time and a subsequent successful execution. Every campaign job has a successful completed accounting record."
+  },
+  "contract_spot_checks": [
+    {
+      "path": "/CERES/sarb/dfillmor/MODIS_VIIRS/grids/modis_c7_l2_200003_202203_f09_3hr_gls_rho05_ceres/2000/03/01/CER_AOD-3hr-f09_MODIS-Terra-Aqua.20000301.00000.nc",
+      "contract_passed": true,
+      "errors": [],
+      "primary_field": true,
+      "viirs_fields": [],
+      "input_file_count": 133,
+      "recorded_revision": {
+        "git_commit": "c39ad801c8b03a3ca3333ac05733a57e6c583170",
+        "git_describe": "c39ad801c8b0",
+        "git_tags": "none"
+      }
+    },
+    {
+      "path": "/CERES/sarb/dfillmor/MODIS_VIIRS/grids/modis_c7_l2_200003_202203_f09_3hr_gls_rho05_ceres/2022/03/31/CER_AOD-3hr-f09_MODIS-Terra-Aqua.20220331.75600.nc",
+      "contract_passed": true,
+      "errors": [],
+      "primary_field": true,
+      "viirs_fields": [],
+      "input_file_count": 265,
+      "recorded_revision": {
+        "git_commit": "c39ad801c8b03a3ca3333ac05733a57e6c583170",
+        "git_describe": "c39ad801c8b0",
+        "git_tags": "none"
+      }
+    }
+  ],
+  "finished_utc": "2026-11-12T01:11:53.015+00:00",
+  "finished_ami_local": "2026-11-11T20:11:53.015-05:00",
+  "completion_time_source": "/CERES/sarb/dfillmor/MODIS_VIIRS/logs/modis_c7_l2_200003_202203_f09_3hr_gls_rho05_ceres/c7ceres_202203.o5159387 and Grid Engine qacct job 5159387",
+  "complete": true,
+  "verification_scope": "All monthly metrics and TSV existence, all expected output paths and nonzero byte sizes, scheduler accounting for all 45 jobs, and first/last file contract spot checks. Monthly summaries originally validated all output files and processing provenance; the current audit did not reopen every NetCDF.",
+  "path_scope": "Paths in this completion audit describe the original run tree before the authorized November 14 relocation.",
+  "relocation_record": "ami_modis_ceres_20261114_relocation.json"
+}
