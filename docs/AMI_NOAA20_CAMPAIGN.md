@@ -1,5 +1,12 @@
 # AMI NOAA-20 VIIRS: launch through October 18, 2026
 
+**Legacy AMI grid files retired November 14, 2026:** David requested removing
+the remaining old campaign and September 2020 trial output because VIIRS is
+being reprocessed. This cleanup removed 9,360 NetCDF files; it does not certify
+replacement VIIRS completeness. The logs, summaries, evaluation products and
+plots remain. Submission/recovery instructions below are historical; see the
+[cleanup record](AMI_OUTPUT_CLEANUP_20261114.md) for the current disposition.
+
 The user requested the complete NOAA-20 VIIRS record, no MODIS, in six-month
 jobs on 2026-10-18. The interval starts at the satellite's
 [November 18, 2017 launch](https://www.nesdis.noaa.gov/news/noaas-newest-polar-orbiting-satellite-celebrates-milestone)

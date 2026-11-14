@@ -39,7 +39,9 @@ The filename describes the configured platforms and remains stable across
 archive gaps. Fields include `AOD_mean`, `AOD_mean_Terra_DT` and the other three
 configured MODIS streams; VIIRS fields are absent. Actual daily L2 pathnames
 are recorded in `input_file_paths`, together with compact software versions.
-The existing historical output tree and its provenance remain unchanged.
+The original historical outputs retain their provenance in the laptop monthly
+archives. Their superseded AMI grid trees and duplicate export archives were
+removed in the [November 14 cleanup](AMI_OUTPUT_CLEANUP_20261114.md).
 CAM7 reader changes are deferred; a compatibility copy can rename `AOD_mean`
 to `aod_weighted_mean` with `ncrename` as documented in the naming plan.
 

@@ -1,5 +1,12 @@
 # AMI MODIS C7: March 2000–March 2022
 
+**AMI grid files retired November 14, 2026:** the old production tree and
+separate July 2008 trial were removed after the completed CERES reprocessing
+was published in `/CERES/sarb/dfillmor/MODIS/YYYY/MM/DD/`. The laptop monthly
+archives and AMI audit/plot/evaluation products remain. The sections below
+describe the historical campaign. See the [cleanup record](AMI_OUTPUT_CLEANUP_20261114.md)
+and [current MODIS product](AMI_MODIS_C7_CERES_REPROCESSING.md).
+
 The user authorized 22 April–March analysis years on 2026-10-11, using
 Terra and Aqua Dark Target and Deep Blue, Collection 7 per Seiji's request.
 Despeckling is explicitly disabled in every yearly configuration. This task

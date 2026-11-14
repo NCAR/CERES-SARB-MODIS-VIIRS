@@ -5,6 +5,9 @@ is published in `/CERES/sarb/dfillmor/MODIS/YYYY/MM/DD/` as of November 14,
 2026. Its 64,528 files retain their original NetCDF provenance. The campaign's
 `ami-modis-c7-ceres` profile uses this output location; its summaries, logs,
 evaluation and plot products remain below `/CERES/sarb/dfillmor/MODIS_VIIRS`.
+The [November 14 cleanup](AMI_OUTPUT_CLEANUP_20261114.md) retired all old MODIS
+and VIIRS grid trees and duplicate AMI MODIS exports. The completed deployment
+and recovery sections below retain their historical dates and paths.
 
 The authorized [April 2000–March 2022 MODIS C7 campaign](AMI_MODIS_C7_CAMPAIGN.md)
 uses 22 annual jobs, explicit missing-data outputs and no despeckling.

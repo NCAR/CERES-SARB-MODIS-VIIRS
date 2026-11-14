@@ -1,0 +1,261 @@
+{
+  "status": "complete",
+  "scope": "Authorized removal of superseded AMI gridded MODIS and VIIRS output plus duplicate MODIS export archives. Raw Level-2 inputs and audit/support products were outside the deletion targets.",
+  "deleted_netcdf_files": 74136,
+  "deleted_export_archives": 266,
+  "removed_file_bytes": 408585532488,
+  "removed_file_GiB": 380.5249300673604,
+  "published_modis_root": "/CERES/sarb/dfillmor/MODIS",
+  "published_modis_files": 64528,
+  "published_modis_bytes": 340796454184,
+  "old_grids_parent_removed": true,
+  "local_modis_archive_backup": {
+    "checked_utc": "2026-11-14T21:17:35.879953+00:00",
+    "root": "/Users/dfillmor/Data/MODIS_VIIRS/archives",
+    "archives": 266,
+    "bytes": 15709287856,
+    "inventory_sha256": "11405b15dccab5a4095c2105b97e10d1bee7a01e8599ffd8bd7c41ad997521ef",
+    "scope": "Current archive pathnames and byte sizes; the October 20 download record separately records complete archive/member SHA-256 verification."
+  },
+  "phases": {
+    "modis_cleanup": {
+      "started_utc": "2026-11-14T21:20:28.791370+00:00",
+      "status": "complete",
+      "preflight": {
+        "checked_utc": "2026-11-14T21:16:43.478801+00:00",
+        "published_root": "/CERES/sarb/dfillmor/MODIS",
+        "legacy_grids": [
+          {
+            "run": "modis_c7_l2_200004_202203_f09_3hr_gls_rho05",
+            "path": "/CERES/sarb/dfillmor/MODIS_VIIRS/grids/modis_c7_l2_200004_202203_f09_3hr_gls_rho05",
+            "files": 64528,
+            "bytes": 359174721152,
+            "start": "2000-03-01",
+            "end": "2022-03-31",
+            "every_published_replacement_exists": true,
+            "inventory_sha256": "aef2e16c6d64caf15b824c2375e6397784a2929e66f93888dc0ececb34eaa4e0"
+          },
+          {
+            "run": "modis_c7_l2_200807_f09_3hr_gls_rho05",
+            "path": "/CERES/sarb/dfillmor/MODIS_VIIRS/grids/modis_c7_l2_200807_f09_3hr_gls_rho05",
+            "files": 248,
+            "bytes": 1355006280,
+            "start": "2008-07-01",
+            "end": "2008-07-31",
+            "every_published_replacement_exists": true,
+            "inventory_sha256": "92e1cca3663e2d324e40e1f2e6865e3a4a6690cb291cc2aa45f0cf9d81d7dd88"
+          }
+        ],
+        "export_archives": [
+          {
+            "run": "modis_c7_l2_200004_202203_f09_3hr_gls_rho05",
+            "directory": "/CERES/sarb/dfillmor/MODIS_VIIRS/exports/modis_monthly_20261019/modis_c7_l2_200004_202203_f09_3hr_gls_rho05",
+            "archives": 265,
+            "bytes": 15647509191,
+            "pattern": "*.tar.zst",
+            "manifests_retained": true
+          },
+          {
+            "run": "modis_c7_l2_200807_f09_3hr_gls_rho05",
+            "directory": "/CERES/sarb/dfillmor/MODIS_VIIRS/exports/modis_monthly_20261019/modis_c7_l2_200807_f09_3hr_gls_rho05",
+            "archives": 1,
+            "bytes": 61778665,
+            "pattern": "*.tar.zst",
+            "manifests_retained": true
+          }
+        ],
+        "total_legacy_netcdf_files": 64776,
+        "total_legacy_netcdf_bytes": 360529727432,
+        "total_export_archives": 266,
+        "total_export_archive_bytes": 15709287856,
+        "export_inventory_sha256": "11405b15dccab5a4095c2105b97e10d1bee7a01e8599ffd8bd7c41ad997521ef",
+        "metadata_scope": "Directory entries, file types/sizes/identities, and replacement presence only; no numerical arrays opened."
+      },
+      "local_backup": {
+        "root": "/Users/dfillmor/Data/MODIS_VIIRS/archives",
+        "archives": 266,
+        "bytes": 15709287856,
+        "inventory_sha256": "11405b15dccab5a4095c2105b97e10d1bee7a01e8599ffd8bd7c41ad997521ef",
+        "verification": "Current archive names and byte sizes match the AMI exports; full archive/member SHA-256 verification is recorded by the October 20 download receipt."
+      },
+      "deleted_grid_directories": [
+        {
+          "run": "modis_c7_l2_200004_202203_f09_3hr_gls_rho05",
+          "path": "/CERES/sarb/dfillmor/MODIS_VIIRS/grids/modis_c7_l2_200004_202203_f09_3hr_gls_rho05",
+          "files": 64528,
+          "bytes": 359174721152
+        },
+        {
+          "run": "modis_c7_l2_200807_f09_3hr_gls_rho05",
+          "path": "/CERES/sarb/dfillmor/MODIS_VIIRS/grids/modis_c7_l2_200807_f09_3hr_gls_rho05",
+          "files": 248,
+          "bytes": 1355006280
+        }
+      ],
+      "deleted_export_archives": 266,
+      "deleted_export_archive_bytes": 15709287856,
+      "published_inventory_before_sha256": "9b0845618727acc516f7c07102968c6267359860fd2133465c72a1fb3b13f0ca",
+      "retained_viirs_roots": {
+        "/CERES/sarb/dfillmor/MODIS_VIIRS/grids/viirs_noaa20_c2_c21_l2_201711_202610_f09_3hr_gls_rho05": [
+          51,
+          5681013756
+        ],
+        "/CERES/sarb/dfillmor/MODIS_VIIRS/grids/viirs_noaa20_c2_l2_202009_f09_3hr_gls_rho05": [
+          51,
+          5666375986
+        ]
+      },
+      "retained_products": [
+        "monthly summaries and metrics",
+        "processing and submission logs",
+        "AERONET evaluations",
+        "plots",
+        "export manifests and receipts",
+        "AERONET and Cartopy caches"
+      ],
+      "receipt_path": "/CERES/sarb/dfillmor/MODIS_VIIRS/logs/modis_c7_l2_200003_202203_f09_3hr_gls_rho05_ceres/superseded_modis_cleanup_20261114.json",
+      "finished_utc": "2026-11-14T21:25:02.489451+00:00",
+      "deleted_netcdf_files": 64776,
+      "deleted_netcdf_bytes": 360529727432,
+      "removed_file_bytes": 376239015288,
+      "published_files": 64528,
+      "published_bytes": 340796454184,
+      "published_inventory_after_sha256": "9b0845618727acc516f7c07102968c6267359860fd2133465c72a1fb3b13f0ca",
+      "published_all_inodes_sizes_mtimes_preserved": true,
+      "remaining_grid_directories": [
+        "viirs_noaa20_c2_c21_l2_201711_202610_f09_3hr_gls_rho05",
+        "viirs_noaa20_c2_l2_202009_f09_3hr_gls_rho05"
+      ],
+      "export_manifests_retained": 266
+    },
+    "viirs_cleanup": {
+      "started_utc": "2026-11-14T21:25:47.153528+00:00",
+      "status": "complete",
+      "authorization": "David requested removing the old VIIRS output as well because it is being reprocessed. Replacement completion is not claimed.",
+      "preflight": {
+        "checked_utc": "2026-11-14T21:22:26.411446+00:00",
+        "authorization": "David requested removing the old VIIRS output as well because it is being reprocessed. Replacement completion is not claimed.",
+        "runs": [
+          {
+            "run": "viirs_noaa20_c2_c21_l2_201711_202610_f09_3hr_gls_rho05",
+            "path": "/CERES/sarb/dfillmor/MODIS_VIIRS/grids/viirs_noaa20_c2_c21_l2_201711_202610_f09_3hr_gls_rho05",
+            "files": 9120,
+            "netcdf_files": 9120,
+            "bytes": 31517598240,
+            "inventory_sha256": "5d3b108f93a9609cfc93802bb85bf95ff70af63b02ea0046c9570fd87ac203a2",
+            "first_paths": [
+              "2017/11/18/MODIS_VIIRS_AOD_3hr_f09.20171118.00000.nc",
+              "2017/11/18/MODIS_VIIRS_AOD_3hr_f09.20171118.10800.nc"
+            ],
+            "last_paths": [
+              "2020/12/31/MODIS_VIIRS_AOD_3hr_f09.20201231.64800.nc",
+              "2020/12/31/MODIS_VIIRS_AOD_3hr_f09.20201231.75600.nc"
+            ]
+          },
+          {
+            "run": "viirs_noaa20_c2_l2_202009_f09_3hr_gls_rho05",
+            "path": "/CERES/sarb/dfillmor/MODIS_VIIRS/grids/viirs_noaa20_c2_l2_202009_f09_3hr_gls_rho05",
+            "files": 240,
+            "netcdf_files": 240,
+            "bytes": 828918960,
+            "inventory_sha256": "c8634a5f5018fece074084d268182dfbbb3e12fbec34ee8590214267ff734f8e",
+            "first_paths": [
+              "2020/09/01/MODIS_VIIRS_AOD_3hr_f09.20200901.00000.nc",
+              "2020/09/01/MODIS_VIIRS_AOD_3hr_f09.20200901.10800.nc"
+            ],
+            "last_paths": [
+              "2020/09/30/MODIS_VIIRS_AOD_3hr_f09.20200930.64800.nc",
+              "2020/09/30/MODIS_VIIRS_AOD_3hr_f09.20200930.75600.nc"
+            ]
+          }
+        ],
+        "files": 9360,
+        "netcdf_files": 9360,
+        "bytes": 32346517200
+      },
+      "deleted_grid_directories": [
+        {
+          "run": "viirs_noaa20_c2_c21_l2_201711_202610_f09_3hr_gls_rho05",
+          "path": "/CERES/sarb/dfillmor/MODIS_VIIRS/grids/viirs_noaa20_c2_c21_l2_201711_202610_f09_3hr_gls_rho05",
+          "files": 9120,
+          "netcdf_files": 9120,
+          "bytes": 31517598240
+        },
+        {
+          "run": "viirs_noaa20_c2_l2_202009_f09_3hr_gls_rho05",
+          "path": "/CERES/sarb/dfillmor/MODIS_VIIRS/grids/viirs_noaa20_c2_l2_202009_f09_3hr_gls_rho05",
+          "files": 240,
+          "netcdf_files": 240,
+          "bytes": 828918960
+        }
+      ],
+      "published_root": "/CERES/sarb/dfillmor/MODIS",
+      "boundary_files_before": {
+        "/CERES/sarb/dfillmor/MODIS/2000/03/01/CER_AOD-3hr-f09_MODIS-Terra-Aqua.20000301.00000.nc": [
+          51,
+          5733201901,
+          5268000,
+          1794011615186243300
+        ],
+        "/CERES/sarb/dfillmor/MODIS/2022/03/31/CER_AOD-3hr-f09_MODIS-Terra-Aqua.20220331.75600.nc": [
+          51,
+          5732714982,
+          5278720,
+          1794445850929722600
+        ]
+      },
+      "retained_products": [
+        "monthly summaries and metrics",
+        "processing and submission logs",
+        "AERONET evaluations",
+        "plots",
+        "export manifests and receipts",
+        "AERONET and Cartopy caches"
+      ],
+      "receipt_path": "/CERES/sarb/dfillmor/MODIS_VIIRS/logs/modis_c7_l2_200003_202203_f09_3hr_gls_rho05_ceres/superseded_viirs_cleanup_20261114.json",
+      "finished_utc": "2026-11-14T21:26:23.229897+00:00",
+      "deleted_netcdf_files": 9360,
+      "deleted_bytes": 32346517200,
+      "old_grids_parent_removed": true,
+      "published_files": 64528,
+      "boundary_files_after": {
+        "/CERES/sarb/dfillmor/MODIS/2000/03/01/CER_AOD-3hr-f09_MODIS-Terra-Aqua.20000301.00000.nc": [
+          51,
+          5733201901,
+          5268000,
+          1794011615186243300
+        ],
+        "/CERES/sarb/dfillmor/MODIS/2022/03/31/CER_AOD-3hr-f09_MODIS-Terra-Aqua.20220331.75600.nc": [
+          51,
+          5732714982,
+          5278720,
+          1794445850929722600
+        ]
+      },
+      "boundary_file_identities_sizes_mtimes_preserved": true
+    }
+  },
+  "phase_note": "The MODIS phase retained the VIIRS roots while checking its own deletion scope. Those roots were subsequently removed in the separately authorized VIIRS phase.",
+  "checks": {
+    "published_modis_full_inventory_preserved_after_modis_cleanup": true,
+    "published_modis_count_and_boundary_metadata_preserved_after_viirs_cleanup": true,
+    "local_backup_names_and_sizes_match_removed_exports": true,
+    "code_changes": false,
+    "code_gate_reference": "ami_modis_ceres_20261114_checks.json from Task 5.17, commit d45069c; the cleanup changes documentation and evidence only.",
+    "review": {
+      "command": "codex review --uncommitted with staged Task 5.18 scope instructions",
+      "passed": true,
+      "findings": [],
+      "scope": "Cleanup documentation and verification evidence only; unrelated unstaged monthly work excluded; numerical tests not repeated."
+    },
+    "final_remote_state": {
+      "cleanup_receipts": "complete",
+      "legacy_grids_absent": true,
+      "remaining_export_archives": 0,
+      "retained_export_manifests": 266,
+      "support_products_present": true,
+      "published_modis_years": 23,
+      "published_boundary_files_present": true
+    }
+  }
+}

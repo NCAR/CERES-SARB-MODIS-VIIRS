@@ -194,7 +194,7 @@ mac profile's planned `paths.cartopy_data_dir`. Human setup elsewhere:
     `screen -dmS <name> zsh -c 'caffeinate -i <cmd> >> <log> 2>&1'`.
 - **Production (AMI):** published MODIS C7 CERES files are in
   `/CERES/sarb/dfillmor/MODIS/YYYY/MM/DD/` (user direction, 2026-11-14).
-  Logs, summaries, evaluation/plot products and historical runs remain under
+  Logs, summaries and evaluation/plot products remain under
   `/CERES/sarb/dfillmor/MODIS_VIIRS`; archive inputs remain read-only. Develop locally,
   commit/push, then pull `$HOME/CERES-SARB-MODIS-VIIRS` on AMI. The generic
   `config/profiles/ami.yaml` still reads `${SARB_AOD_DATA_ROOT}`. Never hard-code
@@ -229,14 +229,25 @@ mac profile's planned `paths.cartopy_data_dir`. Human setup elsewhere:
     remain compressed; see the local `README.txt` and
     `docs/validation/ami_modis_20261019_download.json`. Original Level-2 inputs
     are not part of this copy, and NetCDF provenance is unchanged.
-  - **NOAA-20 recovery (user direction, 2026-10-19):** use three-month batches
+  - **Legacy AMI output retired (user direction, 2026-11-14):** removed the old
+    265-month MODIS grid tree, separate July 2008 trial, both old VIIRS grid
+    trees, and the 266 duplicate MODIS AMI export archives: 74,136 NetCDF files
+    and 408,585,532,488 total file bytes (380.52 GiB including the exports).
+    The empty `MODIS_VIIRS/grids/` directory was removed. Current published
+    MODIS files remain under `/CERES/sarb/dfillmor/MODIS/YYYY/MM/DD/`;
+    all laptop MODIS archives and AMI logs, summaries, evaluations, plots,
+    export manifests/receipts and input/cache data were retained. David said
+    VIIRS is being reprocessed; this cleanup does not verify its replacement.
+    See `docs/AMI_OUTPUT_CLEANUP_20261114.md` and its combined receipt.
+  - **NOAA-20 recovery (historical user direction, 2026-10-19):** use three-month batches
     and keep completed output. The full 2017-11-18–2026-10-18 manifest has 36
     configs; the dated recovery manifest selects 16 blocks with gaps. Resume
     valid days without `--overwrite`, preserve original grid provenance, and
     retain the May 2026 DT 002→021 transition. Use four concurrent serial tasks
     and a twelve-hour limit for archive-I/O margin. Two 2025 DT inputs are
     truncated; hold their two recovery tasks until the archive is repaired.
-    See `docs/AMI_NOAA20_CAMPAIGN.md` for evidence and submission status.
+    These are historical recovery instructions; its old grid files were retired
+    on November 14. See `docs/AMI_NOAA20_CAMPAIGN.md` for the dated evidence.
 - **Run configs** choose collections per product for staging
   (`stage.products: {MOD04_L2: ["6.1", "7"], ...}`). Gridding names exactly one collection
   per stream (plan Task 1.9).
