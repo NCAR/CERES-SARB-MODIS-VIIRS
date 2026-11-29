@@ -10,21 +10,22 @@ import pytest
 import yaml
 
 from sarb_aod.config.loader import PROFILE_DIR_ENV, PROFILE_ENV, load_config, read_yaml
-from sarb_aod.paths import output_path
+from sarb_aod.paths import cam_namelist, output_path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts/submit_ami_viirs_month.py"
+PROFILE = "ami-viirs-noaa20-ceres.yaml"
 
 
 @pytest.fixture
 def viirs_ami(tmp_path, monkeypatch):
     profile_dir = tmp_path / "profiles"
     profile_dir.mkdir()
-    profile = read_yaml(ROOT / "config/profiles/ami-viirs-noaa20.yaml")
+    profile = read_yaml(ROOT / "config/profiles" / PROFILE)
     profile["paths"]["data_root"] = "${TEST_VIIRS_DATA_ROOT}"
     archive = tmp_path / "archive"
     profile["paths"]["granule_dir"] = str(archive / "{file_token}/{year}/{doy}")
-    (profile_dir / "ami-viirs-noaa20.yaml").write_text(yaml.safe_dump(profile))
+    (profile_dir / PROFILE).write_text(yaml.safe_dump(profile))
     env_bin = tmp_path / "env/bin"
     env_bin.mkdir(parents=True)
     for name in ("sarb-aod", "python"):
@@ -93,7 +94,12 @@ def test_viirs_month_submission(tmp_path, monkeypatch, viirs_ami, argv, start, e
     assert config.name == expected
     first = output_path(config, datetime(start.year, start.month, 1))
     assert first.name == f"CER_AOD-3hr-f09_VIIRS-NOAA20.{start:%Y%m%d}.00000.nc"
-    assert first.parents[3] == tmp_path / "products/grids" / expected
+    assert first.parent == Path(f"/CERES/sarb/dfillmor/VIIRS/{start:%Y/%m/%d}")
+    assert config_file.parent.parent == tmp_path / "products/logs" / expected
+    assert cam_namelist(config) == {
+        "aod_obs_path": "/CERES/sarb/dfillmor/VIIRS/",
+        "aod_obs_template": "%y/%m/%d/CER_AOD-3hr-f09_VIIRS-NOAA20.%y%m%d.%s.nc",
+    }
 
 
 def test_viirs_missing_archive_prevents_submission(monkeypatch, capsys, viirs_ami):

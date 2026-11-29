@@ -53,6 +53,11 @@ Collection 002 for both DT (product v2.0.1) and DB (v2.0.0). Do not use this
 profile for SNPP or MODIS. September Collection 021 aerosol files were absent
 from AMI at the 2026-10-11 inventory; the laptop baseline still uses DT 021.
 
+The NOAA-20 publication run and monthly launcher use `ami-viirs-noaa20-ceres`.
+This profile writes CERES grids to
+`/CERES/sarb/dfillmor/VIIRS/{year}/{month}/{day}/` and puts support products
+under `/CERES/sarb/dfillmor/MODIS_VIIRS`.
+
 Use `-p mac` to override machine paths for local C7 development data. The generic
 `ami` profile remains suitable for a separately staged tree with an explicitly
 set `SARB_AOD_DATA_ROOT`; it is not the mixed-product archive profile.

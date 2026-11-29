@@ -23,7 +23,7 @@ from sarb_aod.paths import output_path
 from sarb_aod.pipeline import discover_granules, stream_recipes
 
 REPO = Path(__file__).resolve().parents[1]
-PROFILE = "ami-viirs-noaa20"
+PROFILE = "ami-viirs-noaa20-ceres"
 TEMPLATE = REPO / "config/runs/viirs_noaa20_db002_dt021_l2_202609_f09_3hr_gls_rho05_ceres.yaml"
 GRID_ENGINE = REPO / "config/ami_grid_engine.yaml"
 

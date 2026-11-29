@@ -194,6 +194,7 @@ mac profile's planned `paths.cartopy_data_dir`. Human setup elsewhere:
     `screen -dmS <name> zsh -c 'caffeinate -i <cmd> >> <log> 2>&1'`.
 - **Production (AMI):** published MODIS C7 CERES files are in
   `/CERES/sarb/dfillmor/MODIS/YYYY/MM/DD/` (user direction, 2026-11-14).
+  Publish NOAA-20 VIIRS CERES files under `/CERES/sarb/dfillmor/VIIRS/YYYY/MM/DD/`.
   Logs, summaries and evaluation/plot products remain under
   `/CERES/sarb/dfillmor/MODIS_VIIRS`; archive inputs remain read-only. Develop locally,
   commit/push, then pull `$HOME/CERES-SARB-MODIS-VIIRS` on AMI. The generic

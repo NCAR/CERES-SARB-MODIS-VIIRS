@@ -112,12 +112,12 @@ are in [config/ami_grid_engine.yaml](../config/ami_grid_engine.yaml).
 
 The NOAA-20 publication recipe uses Deep Blue 002 and Dark Target 021 as
 specified for the record from May 2018. The June array targets 240 three-hour
-f09 NetCDF files. The CERES filename for the first window is
-`CER_AOD-3hr-f09_VIIRS-NOAA20.20260601.00000.nc`, and the merged AOD field is
-`AOD_mean`.
+f09 NetCDF files with the merged AOD field `AOD_mean`. The publication profile
+writes the grids to `/CERES/sarb/dfillmor/VIIRS/YYYY/MM/DD/`. The first June
+file is
 
 ```text
-/CERES/sarb/dfillmor/MODIS_VIIRS/grids/viirs_noaa20_db002_dt021_l2_202606_f09_3hr_gls_rho05_ceres
+/CERES/sarb/dfillmor/VIIRS/2026/06/01/CER_AOD-3hr-f09_VIIRS-NOAA20.20260601.00000.nc
 ```
 
 ## September 2020 NOAA-20-only gridding

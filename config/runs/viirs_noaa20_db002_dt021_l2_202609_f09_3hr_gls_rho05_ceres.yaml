@@ -1,6 +1,6 @@
 # NOAA-20 publication-format example following the November 2026 source specification.
 # Verify archive coverage before processing; this definition does not submit a job.
-profile: ami-viirs-noaa20
+profile: ami-viirs-noaa20-ceres
 period:
   start: 2026-09-01
   end: 2026-09-30
