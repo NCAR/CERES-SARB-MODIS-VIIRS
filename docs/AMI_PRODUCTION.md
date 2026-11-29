@@ -120,6 +120,32 @@ file is
 /CERES/sarb/dfillmor/VIIRS/2026/06/01/CER_AOD-3hr-f09_VIIRS-NOAA20.20260601.00000.nc
 ```
 
+## NOAA-20 VIIRS backfill from April 2022 through May 2026
+
+The launcher uses the same CERES publication recipe as the June 2026 run,
+with Deep Blue 002, Dark Target 021 and output under
+`/CERES/sarb/dfillmor/VIIRS/YYYY/MM/DD/`. It plans one Grid Engine array of
+17 serial tasks in `scf.q`, with up to four tasks running concurrently.
+Each task covers three calendar months, and the last covers April and May
+2026. The complete interval contains 1,522 days and 12,176 three-hour windows.
+
+From the AMI checkout, check archive coverage and then submit the array.
+
+```bash
+~/miniforge3/envs/sarb-aod/bin/python scripts/submit_ami_viirs_backfill.py --check-archive
+~/miniforge3/envs/sarb-aod/bin/python scripts/submit_ami_viirs_backfill.py --submit
+```
+
+The launcher reports missing days before submission. It prints the job ID
+and saves the manifest, resolved batch YAML, archive gaps, Grid Engine logs
+and submission receipt under
+`/CERES/sarb/dfillmor/MODIS_VIIRS/logs/`. Repeating the same submission
+reports its recorded job. The existing monthly driver verifies and reuses
+completed days, retains successful output when a day fails, and reports
+failed dates in its monthly metrics. The publication recipe requires both
+retrieval products for a date. A retry of a failed task can use its saved
+manifest and task index.
+
 ## September 2020 NOAA-20-only gridding
 
 `config/runs/viirs_noaa20_c2_l2_202009_f09_3hr_gls_rho05.yaml` selects only

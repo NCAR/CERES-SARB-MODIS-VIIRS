@@ -28,15 +28,20 @@ TEMPLATE = REPO / "config/runs/viirs_noaa20_db002_dt021_l2_202609_f09_3hr_gls_rh
 GRID_ENGINE = REPO / "config/ami_grid_engine.yaml"
 
 
-def check_archive(config: RunConfig) -> None:
+def archive_gaps(config: RunConfig) -> list[str]:
     """Check the same daily granule coverage that the gridding workers require."""
     recipes = stream_recipes(config)
     gaps = []
     for day in config.period.days():
         try:
             discover_granules(config, day, recipes)
-        except ValueError as error:
-            gaps.append(str(error))
+        except (OSError, ValueError) as error:
+            gaps.append(f"{day}: {error}")
+    return gaps
+
+
+def check_archive(config: RunConfig) -> None:
+    gaps = archive_gaps(config)
     if gaps:
         raise ConfigurationError(
             f"Archive preflight failed on {len(gaps)} days:\n" + "\n".join(gaps)

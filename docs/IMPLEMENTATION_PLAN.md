@@ -132,6 +132,7 @@ task: 1.5** (no dependencies; reference code in CAM7 `sp1_aod_pipeline/f09_grid.
 | 5.18 | Remove superseded AMI MODIS/VIIRS grids and duplicate MODIS exports | 5.17, November 14 authorization | Done; 74,136 old NetCDF files and 266 exports removed; published MODIS and laptop archives preserved; documentation/evidence checks and scoped review pass; numerical source/gates unchanged from Task 5.17 | Task 5.18 (this commit) |
 | 5.19 | Parameterized NOAA-20 VIIRS monthly AMI submission in CERES format | 1.12, 5.5 | Implemented and tested offline. June 2026 submission pending | Task 5.19 (this commit) |
 | 5.20 | Publish NOAA-20 VIIRS CERES grids in the dated AMI VIIRS tree | 5.19 | Implemented and tested offline | Task 5.20 (this commit) |
+| 5.21 | Queue the April 2022–May 2026 CERES VIIRS backfill in three-month tasks | 5.12, 5.20 | Launcher implemented and tested offline. AMI submission pending | Task 5.21 (this commit) |
 | 2.6 | C7 July/September science comparison and uncertainty assessment | 2.5, available inputs | Open | |
 | 6.0 | Despeckle design and July C6.1 laptop comparison plan | 1.11, 4.8 | Done; plan only | `4224326` |
 | 6.1 | Despeckle config, latitude bands and geographic neighborhoods | 6.0 | Done | `9a1e187` |
