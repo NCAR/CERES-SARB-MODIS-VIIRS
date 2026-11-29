@@ -94,6 +94,32 @@ and summary pass also succeeded. These C7 files include additional native
 combined-product diagnostics and are larger than the earlier C6.1 files below.
 Scientific C7 validation and multi-year production remain separate tasks.
 
+## Submit a month of NOAA-20 VIIRS gridding
+
+From the AMI checkout, use the existing `sarb-aod` Python environment. The
+default month is June 2026. Supply a year followed by a month to select a
+different calendar month.
+
+```bash
+~/miniforge3/envs/sarb-aod/bin/python scripts/submit_ami_viirs_month.py
+```
+
+The launcher checks for both Level-2 retrievals each day before submitting
+one serial task per UTC day to `scf.q`, with up to four running concurrently.
+It prints the job ID, first output filename, and directory containing the
+resolved run configuration and Grid Engine logs. Site scheduler settings
+are in [config/ami_grid_engine.yaml](../config/ami_grid_engine.yaml).
+
+The NOAA-20 publication recipe uses Deep Blue 002 and Dark Target 021 as
+specified for the record from May 2018. The June array targets 240 three-hour
+f09 NetCDF files. The CERES filename for the first window is
+`CER_AOD-3hr-f09_VIIRS-NOAA20.20260601.00000.nc`, and the merged AOD field is
+`AOD_mean`.
+
+```text
+/CERES/sarb/dfillmor/MODIS_VIIRS/grids/viirs_noaa20_db002_dt021_l2_202606_f09_3hr_gls_rho05_ceres
+```
+
 ## September 2020 NOAA-20-only gridding
 
 `config/runs/viirs_noaa20_c2_l2_202009_f09_3hr_gls_rho05.yaml` selects only

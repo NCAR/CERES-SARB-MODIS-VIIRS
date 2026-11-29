@@ -1,0 +1,3 @@
+# AMI scheduler settings for a fresh login shell.
+queue: scf.q
+settings: /SPG_ops/utils/altair/current/default/common/settings.sh
