@@ -19,16 +19,20 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from submit_ami_viirs_month import GRID_ENGINE, PROFILE, REPO, TEMPLATE, archive_gaps
+from submit_ami_viirs_month import GRID_ENGINE, PROFILE, REPO, TEMPLATE
 
 from sarb_aod.batch import month_periods
 from sarb_aod.config.loader import PROFILE_ENV, read_yaml, resolve_raw
 from sarb_aod.config.schema import Period, RunConfig
 from sarb_aod.errors import ConfigurationError
 from sarb_aod.paths import output_path
+from sarb_aod.pipeline import discover_granules, stream_recipes
+from sarb_aod.streams import StreamRecipe, resolve_stream
 
 START = date(2022, 4, 1)
 THROUGH = date(2026, 5, 1)
+DARK_TARGET = "AERDT_L2_VIIRS_NOAA20"
+RUN_PREFIX = "viirs_noaa20_db002_dt021_or_002_l2_"
 
 
 def month_value(value: str) -> date:
@@ -43,7 +47,8 @@ def campaign_configs(start: date, through: date) -> list[tuple[RunConfig, dict[s
     months = month_periods(Period(start=start, end=last))
     raw = resolve_raw(TEMPLATE, profile=PROFILE)
     raw.pop("profile", None)
-    raw["name"] = f"viirs_noaa20_db002_dt021_l2_{start:%Y%m}_{through:%Y%m}_f09_3hr_gls_rho05_ceres"
+    raw["name"] = f"{RUN_PREFIX}{start:%Y%m}_{through:%Y%m}_f09_3hr_gls_rho05_ceres"
+    raw["stage"]["products"][DARK_TARGET] = ["2.1", "2"]
     configs = []
     for index in range(0, len(months), 3):
         group = months[index : index + 3]
@@ -55,16 +60,95 @@ def campaign_configs(start: date, through: date) -> list[tuple[RunConfig, dict[s
     return configs
 
 
-def report_archive(configs: list[tuple[RunConfig, dict[str, Any]]]) -> list[str]:
+def archive_collection(
+    config: RunConfig, day: date, *recipes: StreamRecipe
+) -> tuple[str | None, str]:
+    """Return the first collection with matching daily granules."""
+    errors = []
+    for recipe in recipes:
+        try:
+            discover_granules(config, day, [recipe])
+        except (OSError, ValueError) as error:
+            errors.append(str(error))
+        else:
+            return recipe.collection, ""
+    return None, " / ".join(errors)
+
+
+def report_archive(
+    configs: list[tuple[RunConfig, dict[str, Any]]],
+) -> tuple[list[dict[str, Any]], list[str]]:
+    planned = []
     gaps = []
-    for index, (config, _) in enumerate(configs, 1):
+    preferred_days = fallback_days = 0
+    for index, (config, settings) in enumerate(configs, 1):
         print(f"Checking archive for task {index:2d}", flush=True)
-        missing = archive_gaps(config)
-        for problem in missing:
-            print(f"  {problem}", flush=True)
-        gaps.extend(missing)
+        recipes = {recipe.stream_id: recipe for recipe in stream_recipes(config)}
+        dt = recipes["noaa20_dt"]
+        db = recipes["noaa20_db"]
+        fallback = resolve_stream(
+            dt.product, "2", dt.algorithm, catalog=config.load_catalog(), preset=config.qc.preset
+        )
+        saved = config.grid.collection_overrides.get(dt.product, {})
+        alternatives = {recipe.collection: recipe for recipe in (dt, fallback)}
+        selections = {}
+        preferred_count = fallback_count = 0
+        for day in config.period.days():
+            previous = saved.get(day)
+            candidates = (dt, fallback) if previous is None else (alternatives[previous],)
+            collection, dt_error = archive_collection(config, day, *candidates)
+            _, db_error = archive_collection(config, day, db)
+            selected = previous or collection
+            if selected is not None:
+                selections[day.isoformat()] = selected
+            if collection == fallback.collection:
+                fallback_count += 1
+            elif collection == dt.collection:
+                preferred_count += 1
+            if dt_error or db_error:
+                joined = "; ".join(error for error in (dt_error, db_error) if error)
+                problem = f"{day}: {joined}"
+                gaps.append(problem)
+                print(f"  {problem}", flush=True)
+        if selections:
+            settings = {
+                **settings,
+                "grid": {**settings["grid"], "collection_overrides": {dt.product: selections}},
+            }
+            RunConfig.model_validate(settings)
+        planned.append(settings)
+        preferred_days += preferred_count
+        fallback_days += fallback_count
+        print(
+            f"  Dark Target 021 on {preferred_count} days and 002 on {fallback_count} days.",
+            flush=True,
+        )
+    print(
+        f"Dark Target coverage across all tasks: 021 on {preferred_days:,} days, 002 on {fallback_days:,} days.",
+        flush=True,
+    )
     print(f"Archive check found {len(gaps)} days with missing or inaccessible inputs.", flush=True)
-    return gaps
+    return planned, gaps
+
+
+def refresh_batch(path: Path) -> None:
+    """Refresh unresolved dates in an existing batch without submitting it."""
+    with path.with_name(f".{path.name}.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        settings = read_yaml(path)
+        config = RunConfig.model_validate(settings)
+        if not config.name.startswith(RUN_PREFIX):
+            raise ConfigurationError("Use the resolved batch YAML from the VIIRS backfill.")
+        [updated], _ = report_archive([(config, settings)])
+        if updated != settings:
+            fd, temporary = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.")
+            try:
+                with os.fdopen(fd, "w", encoding="utf-8") as handle:
+                    yaml.safe_dump(updated, handle, sort_keys=False)
+                os.replace(temporary, path)
+            finally:
+                Path(temporary).unlink(missing_ok=True)
+        print(f"Batch configuration {path}", flush=True)
 
 
 def scheduler_environment(settings: str) -> dict[str, str]:
@@ -118,7 +202,7 @@ def submit(configs: list[tuple[RunConfig, dict[str, Any]]], prefix: Path) -> int
 
         scheduler = read_yaml(GRID_ENGINE)
         environment = scheduler_environment(scheduler["settings"])
-        gaps = report_archive(configs)
+        planned, gaps = report_archive(configs)
         planned_days = (last.period.end - first.period.start).days + 1
         if len(gaps) == planned_days:
             raise ConfigurationError("Every requested day has an archive gap.")
@@ -127,7 +211,7 @@ def submit(configs: list[tuple[RunConfig, dict[str, Any]]], prefix: Path) -> int
         if gaps:
             (log_dir / "archive-gaps.txt").write_text("\n".join(gaps) + "\n", encoding="utf-8")
         run_files = []
-        for index, (_, settings) in enumerate(configs, 1):
+        for index, settings in enumerate(planned, 1):
             run_file = log_dir / f"batch-{index:02d}.yaml"
             run_file.write_text(yaml.safe_dump(settings, sort_keys=False), encoding="utf-8")
             run_files.append(run_file)
@@ -196,10 +280,18 @@ def main(argv: list[str] | None = None) -> int:
         "--check-archive", action="store_true", help="Check archive metadata during a dry run"
     )
     parser.add_argument("--submit", action="store_true", help="Submit the array to Grid Engine")
+    parser.add_argument(
+        "--refresh-batch", type=Path, help="Refresh unresolved dates in an existing batch YAML"
+    )
     args = parser.parse_args(argv)
     if args.through < args.start:
         parser.error("--through must be on or after --start")
+    if args.refresh_batch is not None and (args.submit or args.check_archive):
+        parser.error("--refresh-batch is a standalone action")
     try:
+        if args.refresh_batch is not None:
+            refresh_batch(args.refresh_batch)
+            return 0
         configs = campaign_configs(args.start, args.through)
         days = 0
         for index, (config, _) in enumerate(configs, 1):

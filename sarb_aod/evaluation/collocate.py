@@ -41,6 +41,7 @@ from sarb_aod.paths import aeronet_path, output_path
 from sarb_aod.pipeline import (
     config_sha256,
     discover_granules,
+    grid_config_for_day,
     processing_sha256,
     require_processing_provenance,
     stream_recipes,
@@ -303,8 +304,15 @@ def flag_representativeness(
     return output
 
 
+@dataclass(frozen=True)
+class _GranuleBatch:
+    source: str
+    pixels: PixelBatch
+    collection: str
+
+
 def collocate_l2(
-    batches: Iterable[PixelBatch | tuple[str, PixelBatch]],
+    batches: Iterable[PixelBatch | tuple[str, PixelBatch] | _GranuleBatch],
     aeronet: pd.DataFrame,
     *,
     recipes: Sequence[StreamRecipe],
@@ -317,10 +325,10 @@ def collocate_l2(
 ) -> pd.DataFrame:
     """Match site/stream overpasses, merging adjacent granule pieces before pairing.
 
-    Pixels within the inclusive radius are grouped by site and stream; a gap
-    longer than 30 minutes separates overpasses. This merges five/six-minute
+    Pixels within the inclusive radius are grouped by site, stream and collection.
+    A gap longer than 30 minutes separates overpasses. This merges five/six-minute
     granule boundaries without merging successive polar-orbiter passes.
-    Tuple inputs carry source filenames into the matchup provenance.
+    Inputs can carry source filenames and the collection read for each granule.
     """
     opts = options or CollocationOptions()
     frame = _prepare(aeronet, spectral)
@@ -332,11 +340,17 @@ def collocate_l2(
         for (site, level), rows in frame.groupby([_SITE, "aeronet_level"])
     }
     grid = load_grid()
-    collected: dict[tuple[str, str, str], list[pd.DataFrame]] = defaultdict(list)
+    collected: dict[tuple[str, str, str, str], list[pd.DataFrame]] = defaultdict(list)
     for item in batches:
-        source, batch = item if isinstance(item, tuple) else ("", item)
-        if batch.stream_id not in recipe_map:
+        if isinstance(item, _GranuleBatch):
+            source, batch, collection = item.source, item.pixels, item.collection
+        else:
+            source, batch = item if isinstance(item, tuple) else ("", item)
+            collection = None
+        recipe = recipe_map.get(batch.stream_id)
+        if recipe is None:
             raise ValueError(f"No provenance recipe for {batch.stream_id}")
+        collection = recipe.collection if collection is None else collection
         if not np.isin(batch.surface, [LAND, OCEAN]).all():
             raise ValueError("Pixel surface must be LAND or OCEAN")
         valid = (
@@ -359,7 +373,7 @@ def collocate_l2(
             selected = candidates[distance <= opts.radius_km + 1e-9]
             if not selected.size:
                 continue
-            collected[(site, level, batch.stream_id)].append(
+            collected[(site, level, batch.stream_id, collection)].append(
                 pd.DataFrame(
                     {
                         "t": batch.t[selected],
@@ -371,7 +385,7 @@ def collocate_l2(
                 )
             )
     output = []
-    for (site, level, stream), parts in collected.items():
+    for (site, level, stream, collection), parts in collected.items():
         pixels = pd.concat(parts, ignore_index=True).sort_values("t")
         passes = pixels["t"].diff().gt(OVERPASS_GAP_SECONDS).cumsum()
         observations = sites[(site, level)]
@@ -417,7 +431,7 @@ def collocate_l2(
                 "algorithm": recipe.algorithm,
                 "platform": recipe.platform,
                 "product": recipe.product,
-                "collection": recipe.collection,
+                "collection": collection,
                 "level": "l2",
                 "pairing": "default",
                 "run": run,
@@ -748,13 +762,12 @@ def build_matchups(
         spectral=config.aeronet.spectral,
         include_extrapolated=config.aeronet.include_extrapolated,
         instrument_sigma=config.aeronet.instrument_sigma,
-        recipes=recipes,
         retain_sensitivity_candidates=True,
     )
     sources: set[str] = set()
     if level == "l2":
 
-        def batches() -> Iterable[tuple[str, PixelBatch]]:
+        def batches() -> Iterable[_GranuleBatch]:
             for day in config.period.days():
                 inputs, _, primary_count = discover_granules(config, day, recipes)
                 if not primary_count:
@@ -763,20 +776,23 @@ def build_matchups(
                     if str(path) in sources:
                         continue
                     sources.add(str(path))
-                    for batch in read_granule(
+                    pixels = read_granule(
                         path,
                         selected,
                         qc=config.qc,
                         time=config.time,
                         uncertainty=config.uncertainty,
                         corrections=config.aod_correction,
-                    ).values():
-                        yield str(path), batch
+                    )
+                    for recipe in selected:
+                        yield _GranuleBatch(str(path), pixels[recipe.stream_id], recipe.collection)
 
-        table = collocate_l2(batches(), aeronet, **common)
+        table = collocate_l2(batches(), aeronet, recipes=recipes, **common)
     else:
         tables = []
         for day in config.period.days():
+            daily = grid_config_for_day(config, day)
+            day_recipes = recipes if daily is config else stream_recipes(daily)
             observations = cached[day]
             daily_fields = []
             daily_paths = []
@@ -788,7 +804,7 @@ def build_matchups(
                     raise ValueError(f"Invalid grid input {path}: {errors}")
                 sources.add(str(path))
                 with xr.open_dataset(path, decode_times=False) as dataset:
-                    require_processing_provenance(dataset, config, window_start=start)
+                    require_processing_provenance(dataset, daily, window_start=start)
                     dataset = select_grid_variant(dataset, config)
                     if pairing == "daily":
                         names = [
@@ -806,6 +822,7 @@ def build_matchups(
                         start=start,
                         pairing=pairing,
                         coastal_sites=coastal_sites,
+                        recipes=day_recipes,
                         **common,
                     )
                 matched["grid_file"] = str(path)
@@ -816,6 +833,7 @@ def build_matchups(
                     observations,
                     start=pd.Timestamp(day),
                     coastal_sites=coastal_sites,
+                    recipes=day_recipes,
                     **common,
                 )
                 matched["grid_files"] = json.dumps(daily_paths)

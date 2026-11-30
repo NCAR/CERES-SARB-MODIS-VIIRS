@@ -1,21 +1,37 @@
 """Serialize the requested CERES backfill and submit its array once."""
 
-import importlib
 import json
 import runpy
 import shutil
 import subprocess
+from dataclasses import replace
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-import yaml
+from netCDF4 import Dataset
+from test_collocate import aero, batch
+from test_submit_ami_viirs_month import viirs_ami
 
-from sarb_aod.config.loader import PROFILE_DIR_ENV, load_config, read_yaml
+from sarb_aod import pipeline
+from sarb_aod.batch import grid_months
+from sarb_aod.config.loader import PROFILE_ENV, load_config, read_yaml
+from sarb_aod.config.schema import RunConfig
+from sarb_aod.evaluation import collocate
 from sarb_aod.paths import output_path
 from sarb_aod.pipeline import processing_sha256
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts/submit_ami_viirs_backfill.py"
+DT = "AERDT_L2_VIIRS_NOAA20"
+DB = "AERDB_L2_VIIRS_NOAA20"
+
+
+def archive_file(archive, day, product, token):
+    directory = archive / token / f"{day:%Y/%j}"
+    directory.mkdir(parents=True, exist_ok=True)
+    path = directory / f"{product}.A{day:%Y%j}.0000.{token}.123.nc"
+    path.touch()
+    return path
 
 
 def test_backfill_dates_and_ceres_processing(monkeypatch):
@@ -43,29 +59,24 @@ def test_backfill_dates_and_ceres_processing(monkeypatch):
     )
 
 
-def test_backfill_submission_saves_the_manifest_and_job_id(tmp_path, monkeypatch, capsys):
+def test_backfill_submission_saves_the_manifest_and_job_id(
+    tmp_path, monkeypatch, capsys, viirs_ami
+):
     monkeypatch.syspath_prepend(str(SCRIPT.parent))
-    profiles = tmp_path / "profiles"
-    profiles.mkdir()
-    name = "ami-viirs-noaa20-ceres.yaml"
-    profile = read_yaml(ROOT / "config/profiles" / name)
-    profile["paths"]["data_root"] = str(tmp_path / "products")
-    (profiles / name).write_text(yaml.safe_dump(profile))
-    monkeypatch.setenv(PROFILE_DIR_ENV, str(profiles))
-    prefix = tmp_path / "env"
-    (prefix / "bin").mkdir(parents=True)
-    for executable in ("python", "sarb-aod"):
-        (prefix / "bin" / executable).touch(mode=0o755)
-    monkeypatch.setenv("SARB_AOD_ENV", str(prefix))
+    no_db = date(2024, 12, 12)
+    no_dt = date(2025, 3, 31)
+    for offset in range(1522):
+        day = date(2022, 4, 1) + timedelta(days=offset)
+        if day != no_db:
+            archive_file(viirs_ami, day, DB, "002")
+        if day != no_dt:
+            archive_file(viirs_ami, day, DT, "002")
+        if day >= date(2026, 5, 1):
+            archive_file(viirs_ami, day, DT, "021")
+    archive_file(viirs_ami, date(2022, 4, 1), DB, "021")
+
     monkeypatch.setattr(
         shutil, "which", lambda name, path=None: "/scheduler/bin/qsub" if path else None
-    )
-    monthly = importlib.import_module("submit_ami_viirs_month")
-    gap = "2024-12-12: no Deep Blue granules"
-    monkeypatch.setattr(
-        monthly,
-        "archive_gaps",
-        lambda config: [gap] if date(2024, 12, 12) in config.period.days() else [],
     )
     calls = []
     setup_calls = []
@@ -103,14 +114,94 @@ def test_backfill_submission_saves_the_manifest_and_job_id(tmp_path, monkeypatch
     assert command[-2] == str(ROOT / "scripts/ami_grid_years.sh")
     manifest = Path(command[-1])
     assert manifest.parent == Path(command[command.index("-o") + 1])
-    configs = [load_config(path) for path in manifest.read_text().splitlines()]
+    monkeypatch.setenv(PROFILE_ENV, "")
+    batches = [Path(path) for path in manifest.read_text().splitlines()]
+    configs = [load_config(path) for path in batches]
     assert (configs[0].period.start, configs[-1].period.end) == (
         date(2022, 4, 1),
         date(2026, 5, 31),
     )
     assert len(configs) == 17
+    assert configs[0].grid.collection_overrides[DT][date(2022, 4, 1)] == "2"
+    assert configs[-1].grid.collection_overrides[DT][date(2026, 4, 30)] == "2"
+    assert configs[-1].grid.collection_overrides[DT][date(2026, 5, 1)] == "2.1"
+    assert sum(len(config.grid.collection_overrides.get(DT, {})) for config in configs) == 1521
     receipt = json.loads((manifest.parent.parent / "submission.json").read_text())
     assert receipt["job_id"] == "98765"
     assert receipt["state"] == "submitted"
-    assert (manifest.parent / "archive-gaps.txt").read_text().splitlines() == [gap]
-    assert "Array already submitted as 98765" in capsys.readouterr().out
+    gaps = (manifest.parent / "archive-gaps.txt").read_text().splitlines()
+    assert [gap[:10] for gap in gaps] == [str(no_db), str(no_dt)]
+    assert DB in gaps[0]
+    assert f"{DT} 2.1" in gaps[1] and f"{DT} 2 " in gaps[1]
+    report = capsys.readouterr().out
+    assert "021 on 31 days, 002 on 1,490 days" in report
+    assert "Array already submitted as 98765" in report
+    # A retry can resolve a repaired date and keep choices already recorded.
+    archive_file(viirs_ami, no_dt, DT, "002")
+    previously_selected = no_dt - timedelta(days=1)
+    archive_file(viirs_ami, previously_selected, DT, "021")
+    retry = next(path for config, path in zip(configs, batches) if no_dt in config.period.days())
+    assert main(["--refresh-batch", str(retry)]) == 0
+    refreshed = load_config(retry)
+    assert refreshed.grid.collection_overrides[DT][no_dt] == "2"
+    assert refreshed.grid.collection_overrides[DT][previously_selected] == "2"
+    assert len(calls) == 1
+
+
+def test_mixed_collection_batch_reuses_matching_days_and_summarizes(
+    tmp_path, monkeypatch, viirs_ami
+):
+    monkeypatch.syspath_prepend(str(SCRIPT.parent))
+    script = runpy.run_path(str(SCRIPT))
+    first, second = date(2026, 5, 1), date(2026, 5, 2)
+    _, raw = script["campaign_configs"](first, first)[0]
+    raw["period"]["end"] = second.isoformat()
+    raw["paths"]["output"] = str(tmp_path / "{day}/{stem}.{yyyymmdd}.{sssss}.nc")
+    base = RunConfig.model_validate(raw)
+
+    for day in (first, second):
+        archive_file(viirs_ami, day, DB, "002")
+        archive_file(viirs_ami, day, DT, "002")
+        dt021 = archive_file(viirs_ami, day, DT, "021")
+
+    reads = []
+
+    def read(path, recipes, **kwargs):
+        (recipe,) = recipes
+        reads.append((path, recipe.collection))
+        day = datetime.strptime(path.name.split(".")[1][1:], "%Y%j").date()
+        pixels = batch([0.2] * 3, time=f"{day}T00:00:00Z")
+        return {recipe.stream_id: replace(pixels, stream_id=recipe.stream_id)}
+
+    monkeypatch.setattr(pipeline, "read_granule", read)
+    original = list(grid_months(base))[0]
+    assert original.passed and original.processed_days == 2
+    dt021.unlink()
+    [settings], gaps = script["report_archive"]([(base, raw)])
+    assert not gaps
+    config = RunConfig.model_validate(settings)
+
+    reads.clear()
+    mixed = list(grid_months(config))[0]
+    assert mixed.passed and mixed.summary_path.is_file()
+    assert mixed.resumed_days == mixed.processed_days == 1
+    assert [(path.name.split(".")[0], collection) for path, collection in reads] == [
+        (DT, "2"),
+        (DB, "2"),
+    ]
+    for day, collection in zip(mixed.days, ["2.1", "2"], strict=True):
+        with Dataset(day.files[0]) as dataset:
+            assert json.loads(dataset.product_collections) == {DT: collection, DB: "2"}
+    assert list(grid_months(config))[0].resumed_days == 2
+
+    def observations(_, day):
+        rows = aero([f"{day}T00:00:00Z", f"{day}T00:01:00Z"], [0.1, 0.3])
+        return rows if day in (first, second) else rows.iloc[:0]
+
+    monkeypatch.setattr(collocate, "read_cached_day", observations)
+    monkeypatch.setattr(collocate, "read_granule", read)
+    l2 = collocate.build_matchups(config, level="l2", output_dir=tmp_path)
+    assert l2.frame.query("stream == 'noaa20_dt'").collection.tolist() == ["2.1", "2"]
+    for pairing in ("default", "daily"):
+        grid = collocate.build_matchups(config, level="grid", pairing=pairing, output_dir=tmp_path)
+        assert [json.loads(value)["noaa20_dt"] for value in grid.frame.collection] == ["2.1", "2"]

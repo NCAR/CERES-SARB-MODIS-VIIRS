@@ -344,6 +344,8 @@ class GridConfig(StrictModel):
     edge_granules: bool = False
     missing_products: Literal["error", "fill"] = "error"
     streams: dict[str, StreamSelection] = Field(default_factory=dict)
+    # Product short name -> UTC date -> collection. Unlisted dates use the stream default.
+    collection_overrides: dict[str, dict[date, str]] = Field(default_factory=dict)
 
     @field_validator("source")
     @classmethod
@@ -698,21 +700,29 @@ class RunConfig(StrictModel):
         selected_collections: dict[str, str] = {}
         for stream_id, selection in self.grid.streams.items():
             product = catalog.product(selection.product)
-            collection_spec = catalog.collection(selection.product, selection.collection)
-            if self.combined_product.enabled and collection_spec.combined_product is None:
-                raise ValueError(
-                    f"no combined product defined for {selection.product} {selection.collection}"
-                )
             prefix, _, algorithm = stream_id.rpartition("_")
-            if prefix != product.stream_prefix or algorithm not in collection_spec.algorithms:
-                raise ValueError(
-                    f"invalid or unavailable stream {stream_id!r} for {selection.product} {selection.collection}"
-                )
-            if selection.collection not in self.stage.products.get(selection.product, []):
-                raise ValueError(f"grid stream {stream_id} must appear in stage.products")
+            overrides = self.grid.collection_overrides.get(selection.product, {})
+            collections = dict.fromkeys((selection.collection, *overrides.values()))
+            for collection in collections:
+                collection_spec = catalog.collection(selection.product, collection)
+                if self.combined_product.enabled and collection_spec.combined_product is None:
+                    raise ValueError(
+                        f"no combined product defined for {selection.product} {collection}"
+                    )
+                if prefix != product.stream_prefix or algorithm not in collection_spec.algorithms:
+                    raise ValueError(
+                        f"invalid or unavailable stream {stream_id!r} for {selection.product} {collection}"
+                    )
+                if collection not in self.stage.products.get(selection.product, []):
+                    raise ValueError(f"grid stream {stream_id} must appear in stage.products")
             previous = selected_collections.setdefault(selection.product, selection.collection)
             if previous != selection.collection:
                 raise ValueError(f"all streams of {selection.product} must use the same collection")
+        unknown_products = self.grid.collection_overrides.keys() - selected_collections.keys()
+        if unknown_products:
+            raise ValueError(
+                f"grid.collection_overrides selects unused products: {sorted(unknown_products)}"
+            )
         unknown = self.aod_correction.keys() - self.grid.streams.keys()
         if unknown:
             raise ValueError(

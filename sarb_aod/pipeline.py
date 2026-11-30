@@ -45,6 +45,22 @@ class DayResult:
     missing_products: list[str] = field(default_factory=list)
 
 
+def grid_config_for_day(config: RunConfig, day: date) -> RunConfig:
+    """Resolve the planned collections for one UTC day."""
+    if not config.grid.collection_overrides:
+        return config
+    streams = {}
+    for stream_id, selection in config.grid.streams.items():
+        collection = config.grid.collection_overrides.get(selection.product, {}).get(day)
+        streams[stream_id] = (
+            selection
+            if collection is None
+            else selection.model_copy(update={"collection": collection})
+        )
+    grid = config.grid.model_copy(update={"streams": streams, "collection_overrides": {}})
+    return config.model_copy(update={"grid": grid})
+
+
 def config_sha256(config: RunConfig) -> str:
     return hashlib.sha256(
         json.dumps(config.model_dump(mode="json"), sort_keys=True, separators=(",", ":")).encode()
@@ -64,6 +80,13 @@ def processing_sha256(config: RunConfig) -> str:
     # Preserve existing strict-mode fingerprints when introducing gap handling.
     if config.grid.missing_products == "error":
         definition["grid"].pop("missing_products")
+    if config.grid.collection_overrides:
+        days = {day for overrides in config.grid.collection_overrides.values() for day in overrides}
+        definition["override_processing"] = {
+            day.isoformat(): processing_sha256(grid_config_for_day(config, day)) for day in days
+        }
+    else:
+        definition["grid"].pop("collection_overrides")
     if config.output.naming == "legacy":
         # Numerical identity and historical archive reuse remain unchanged.
         definition["output"].pop("naming")
@@ -106,6 +129,8 @@ def processing_sha256(config: RunConfig) -> str:
 def require_processing_provenance(
     dataset: Any, config: RunConfig, window_start: datetime | None = None
 ) -> None:
+    if window_start is not None:
+        config = grid_config_for_day(config, window_start.date())
     if getattr(dataset, "processing_sha256", None) != processing_sha256(config):
         raise ValueError(
             "grid output processing provenance differs from the requested configuration; rerun grid"
@@ -150,6 +175,17 @@ def _granules(directory: Path, file_format: str, pattern: str = "*") -> list[Pat
 def discover_granules(
     config: RunConfig, day: date, recipes: list[StreamRecipe]
 ) -> tuple[list[tuple[Path, list[StreamRecipe]]], list[str], int]:
+    if config.grid.collection_overrides:
+        daily = grid_config_for_day(config, day)
+        daily_recipes = {recipe.stream_id: recipe for recipe in stream_recipes(daily)}
+        recipes = [
+            (
+                daily_recipes.get(recipe.stream_id, recipe)
+                if day in config.grid.collection_overrides.get(recipe.product, {})
+                else recipe
+            )
+            for recipe in recipes
+        ]
     groups: dict[tuple[str, str], list[StreamRecipe]] = defaultdict(list)
     for recipe in recipes:
         groups[(recipe.product, recipe.collection)].append(recipe)
@@ -280,6 +316,7 @@ def grid_day(config: RunConfig, day: date, *, overwrite: bool = False) -> DayRes
     """Process a day; any read/write error propagates to the day's caller."""
     if not config.period.start <= day <= config.period.end:
         raise ValueError(f"{day} outside configured period")
+    config = grid_config_for_day(config, day)
     recipes = stream_recipes(config)
     files = [output_path(config, window_bounds(day, i)[0]) for i in range(8)]
     if not overwrite and _already_complete(config, files, day):

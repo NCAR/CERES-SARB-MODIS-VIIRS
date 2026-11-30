@@ -122,29 +122,34 @@ file is
 
 ## NOAA-20 VIIRS backfill from April 2022 through May 2026
 
-The launcher uses the same CERES publication recipe as the June 2026 run,
-with Deep Blue 002, Dark Target 021 and output under
-`/CERES/sarb/dfillmor/VIIRS/YYYY/MM/DD/`. It plans one Grid Engine array of
-17 serial tasks in `scf.q`, with up to four tasks running concurrently.
+The launcher uses Deep Blue 002 and checks the Dark Target archive for
+each UTC day. It selects Dark Target 021 when matching granules are
+available and falls back to 002 otherwise. Each day uses one Dark Target
+collection and records it in the NetCDF provenance. Output goes under
+`/CERES/sarb/dfillmor/VIIRS/YYYY/MM/DD/`. One Grid Engine array runs 17
+serial tasks in `scf.q`, with up to four tasks running concurrently.
 Each task covers three calendar months, and the last covers April and May
 2026. The complete interval contains 1,522 days and 12,176 three-hour windows.
 
-From the AMI checkout, check archive coverage and then submit the array.
+From the AMI checkout, submit the array with the archive check included.
+Use `--check-archive` on its own for a read-only coverage report.
 
 ```bash
-~/miniforge3/envs/sarb-aod/bin/python scripts/submit_ami_viirs_backfill.py --check-archive
 ~/miniforge3/envs/sarb-aod/bin/python scripts/submit_ami_viirs_backfill.py --submit
 ```
 
-The launcher reports missing days before submission. It prints the job ID
-and saves the manifest, resolved batch YAML, archive gaps, Grid Engine logs
-and submission receipt under
+The preflight reports coverage by Dark Target collection and dates with
+missing or inaccessible inputs. The launcher saves the date-specific
+collection choices in the batch YAML next to the manifest, archive gaps,
+Grid Engine logs and submission receipt under
 `/CERES/sarb/dfillmor/MODIS_VIIRS/logs/`. Repeating the same submission
-reports its recorded job. The existing monthly driver verifies and reuses
-completed days, retains successful output when a day fails, and reports
-failed dates in its monthly metrics. The publication recipe requires both
-retrieval products for a date. A retry of a failed task can use its saved
-manifest and task index.
+reports its recorded job. The monthly driver reuses completed days whose
+processing provenance matches the selected collections and reports failed
+dates in its monthly metrics. Both retrieval products are required each day.
+After a failed task exits, use `--refresh-batch /path/to/batch-NN.yaml` on
+the launcher to check for newly available Dark Target collections on unresolved
+dates. The refresh updates that batch YAML and preserves existing choices.
+Then retry with its saved manifest and task index.
 
 ## September 2020 NOAA-20-only gridding
 
