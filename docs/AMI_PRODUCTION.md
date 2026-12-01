@@ -132,10 +132,13 @@ Each task covers three calendar months, and the last covers April and May
 2026. The complete interval contains 1,522 days and 12,176 three-hour windows.
 
 From the AMI checkout, submit the array with the archive check included.
-Use `--check-archive` on its own for a read-only coverage report.
+The queue script works from AMI's default tcsh prompt and loads the configured
+Grid Engine settings. Use `--status` to list your queued and running jobs or
+`--check-archive` for a read-only coverage report.
 
 ```bash
-~/miniforge3/envs/sarb-aod/bin/python scripts/submit_ami_viirs_backfill.py --submit
+./scripts/queue_ami_viirs_backfill.sh --submit
+./scripts/queue_ami_viirs_backfill.sh --status
 ```
 
 The preflight reports coverage by Dark Target collection and dates with
@@ -150,6 +153,18 @@ After a failed task exits, use `--refresh-batch /path/to/batch-NN.yaml` on
 the launcher to check for newly available Dark Target collections on unresolved
 dates. The refresh updates that batch YAML and preserves existing choices.
 Then retry with its saved manifest and task index.
+
+On November 30, 2026 at 23:52 UTC, Grid Engine accepted replacement array
+`5391859.1-17:1`. The preflight found Dark Target 021 for 931 days, 002 for
+589 days, and four dates with missing or inaccessible DT or DB inputs. The
+manifest and `archive-gaps.txt` are in the submission directory.
+
+```text
+/CERES/sarb/dfillmor/MODIS_VIIRS/logs/viirs_noaa20_db002_dt021_or_002_l2_202204_202605_f09_3hr_gls_rho05_ceres/submit-20261130T235203Z-fsn_ct4r
+```
+
+Check the array's accounting and monthly metrics before treating the record
+as complete.
 
 ## September 2020 NOAA-20-only gridding
 

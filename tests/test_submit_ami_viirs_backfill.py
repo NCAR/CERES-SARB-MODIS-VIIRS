@@ -1,9 +1,13 @@
 """Serialize the requested CERES backfill and submit its array once."""
 
 import json
+import os
+import pwd
 import runpy
+import shlex
 import shutil
 import subprocess
+import sys
 from dataclasses import replace
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -59,6 +63,51 @@ def test_backfill_dates_and_ceres_processing(monkeypatch):
     )
 
 
+def test_queue_status_uses_configured_grid_engine(tmp_path, monkeypatch):
+    checkout = tmp_path / "checkout"
+    scripts = checkout / "scripts"
+    scripts.mkdir(parents=True)
+    for filename in ("queue_ami_viirs_backfill.sh", SCRIPT.name, "submit_ami_viirs_month.py"):
+        shutil.copy2(SCRIPT.with_name(filename), scripts)
+    scheduler = checkout / "config/ami_grid_engine.yaml"
+    scheduler.parent.mkdir()
+
+    old_scheduler = tmp_path / "legacy"
+    old_scheduler.mkdir()
+    old_qstat = old_scheduler / "qstat"
+    old_qstat.write_text("#!/bin/bash\nexit 73\n")
+    old_qstat.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{old_scheduler}:/usr/bin:/bin")
+    monkeypatch.setenv("LOGNAME", "different-account")
+    monkeypatch.setenv("SHELLOPTS", "nounset")
+    monkeypatch.delenv("MANPATH", raising=False)
+    monkeypatch.setenv("SARB_AOD_ENV", sys.prefix)
+    monkeypatch.setenv("PYTHONPATH", os.pathsep.join((str(tmp_path), str(ROOT))))
+    (tmp_path / "numba.py").write_text('raise RuntimeError("Status must work without Numba")\n')
+
+    altair = tmp_path / "altair"
+    qstat = altair / "bin/qstat"
+    qstat.parent.mkdir(parents=True)
+    qstat.write_text('#!/bin/bash\nprintf "%s\\n" "$@" "$MANPATH"\nexit 3\n')
+    qstat.chmod(0o755)
+    settings = tmp_path / "settings.sh"
+    settings.write_text(
+        f"export SGE_ROOT={shlex.quote(str(altair))}\n"
+        'export PATH="$SGE_ROOT/bin:$PATH"\n'
+        'export MANPATH="/ami/man:$MANPATH"\n'
+    )
+    scheduler.write_text(f"settings: {settings}\n")
+    command = [str(scripts / "queue_ami_viirs_backfill.sh"), "--status"]
+    result = subprocess.run(command, cwd=tmp_path, text=True, capture_output=True, check=False)
+    assert result.returncode == 3, result.stderr
+    assert result.stdout.splitlines() == ["-u", pwd.getpwuid(os.getuid()).pw_name, "/ami/man:"]
+
+    qstat.rename(qstat.with_name("qstat-disabled"))
+    result = subprocess.run(command, cwd=tmp_path, text=True, capture_output=True, check=False)
+    assert result.returncode == 1
+    assert "qstat is unavailable in the Grid Engine installation" in result.stderr
+
+
 def test_backfill_submission_saves_the_manifest_and_job_id(
     tmp_path, monkeypatch, capsys, viirs_ami
 ):
@@ -90,9 +139,11 @@ def test_backfill_submission_saves_the_manifest_and_job_id(
                 return subprocess.CompletedProcess(
                     command, 1, "", "settings temporarily unavailable"
                 )
-            return subprocess.CompletedProcess(command, 0, "PATH=/scheduler/bin\0", "")
+            return subprocess.CompletedProcess(
+                command, 0, "PATH=/scheduler/bin\0SGE_ROOT=/scheduler\0", ""
+            )
         assert cwd == ROOT
-        assert env == {"PATH": "/scheduler/bin"}
+        assert env == {"PATH": "/scheduler/bin", "SGE_ROOT": "/scheduler"}
         calls.append(command)
         return subprocess.CompletedProcess(command, 0, "98765.1-17:1\n", "")
 
@@ -109,7 +160,13 @@ def test_backfill_submission_saves_the_manifest_and_job_id(
     assert len(setup_calls) == 2
     assert len(calls) == 1
     command = calls[0]
-    assert command[:5] == ["qsub", "-terse", "-q", "scf.q", "-N"]
+    assert command[:5] == [
+        str(Path("/scheduler/bin/qsub").resolve()),
+        "-terse",
+        "-q",
+        "scf.q",
+        "-N",
+    ]
     assert command[5:10] == ["noaa20_202204_202605", "-t", "1-17", "-tc", "4"]
     assert command[-2] == str(ROOT / "scripts/ami_grid_years.sh")
     manifest = Path(command[-1])

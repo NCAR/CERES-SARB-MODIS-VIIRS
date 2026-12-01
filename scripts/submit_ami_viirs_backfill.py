@@ -8,6 +8,7 @@ import calendar
 import fcntl
 import json
 import os
+import pwd
 import re
 import shlex
 import shutil
@@ -21,12 +22,10 @@ from typing import Any
 import yaml
 from submit_ami_viirs_month import GRID_ENGINE, PROFILE, REPO, TEMPLATE
 
-from sarb_aod.batch import month_periods
 from sarb_aod.config.loader import PROFILE_ENV, read_yaml, resolve_raw
 from sarb_aod.config.schema import Period, RunConfig
 from sarb_aod.errors import ConfigurationError
 from sarb_aod.paths import output_path
-from sarb_aod.pipeline import discover_granules, stream_recipes
 from sarb_aod.streams import StreamRecipe, resolve_stream
 
 START = date(2022, 4, 1)
@@ -43,6 +42,8 @@ def month_value(value: str) -> date:
 
 
 def campaign_configs(start: date, through: date) -> list[tuple[RunConfig, dict[str, Any]]]:
+    from sarb_aod.batch import month_periods
+
     last = through.replace(day=calendar.monthrange(through.year, through.month)[1])
     months = month_periods(Period(start=start, end=last))
     raw = resolve_raw(TEMPLATE, profile=PROFILE)
@@ -64,6 +65,8 @@ def archive_collection(
     config: RunConfig, day: date, *recipes: StreamRecipe
 ) -> tuple[str | None, str]:
     """Return the first collection with matching daily granules."""
+    from sarb_aod.pipeline import discover_granules
+
     errors = []
     for recipe in recipes:
         try:
@@ -78,6 +81,8 @@ def archive_collection(
 def report_archive(
     configs: list[tuple[RunConfig, dict[str, Any]]],
 ) -> tuple[list[dict[str, Any]], list[str]]:
+    from sarb_aod.pipeline import stream_recipes
+
     planned = []
     gaps = []
     preferred_days = fallback_days = 0
@@ -151,11 +156,10 @@ def refresh_batch(path: Path) -> None:
         print(f"Batch configuration {path}", flush=True)
 
 
-def scheduler_environment(settings: str) -> dict[str, str]:
-    if shutil.which("qsub") is not None:
-        return os.environ.copy()
+def scheduler_command(settings: str, name: str) -> tuple[str, dict[str, str]]:
+    # Grid Engine's settings can read unset variables such as MANPATH.
     result = subprocess.run(
-        ["/bin/bash", "-c", 'source "$1" >/dev/null && env -0', "bash", settings],
+        ["/bin/bash", "-c", 'set +u\nsource "$1" >/dev/null && env -0', "bash", settings],
         capture_output=True,
         text=True,
         check=False,
@@ -165,9 +169,15 @@ def scheduler_environment(settings: str) -> dict[str, str]:
             f"Could not initialize Grid Engine from {settings} ({result.stderr.strip()})"
         )
     environment = dict(entry.split("=", 1) for entry in result.stdout.split("\0") if entry)
-    if shutil.which("qsub", path=environment.get("PATH")) is None:
-        raise ConfigurationError(f"qsub is unavailable after sourcing {settings}")
-    return environment
+    root = environment.get("SGE_ROOT")
+    executable = shutil.which(name, path=environment.get("PATH", os.defpath))
+    if root and executable:
+        resolved = Path(executable).resolve()
+        if resolved.is_relative_to(Path(root).resolve()):
+            return str(resolved), environment
+    raise ConfigurationError(
+        f"{name} is unavailable in the Grid Engine installation configured by {settings}"
+    )
 
 
 def record_submission(path: Path, record: dict[str, Any]) -> None:
@@ -201,7 +211,7 @@ def submit(configs: list[tuple[RunConfig, dict[str, Any]]], prefix: Path) -> int
                 return 1
 
         scheduler = read_yaml(GRID_ENGINE)
-        environment = scheduler_environment(scheduler["settings"])
+        qsub, environment = scheduler_command(scheduler["settings"], "qsub")
         planned, gaps = report_archive(configs)
         planned_days = (last.period.end - first.period.start).days + 1
         if len(gaps) == planned_days:
@@ -218,7 +228,7 @@ def submit(configs: list[tuple[RunConfig, dict[str, Any]]], prefix: Path) -> int
         manifest = log_dir / "manifest.txt"
         manifest.write_text("".join(f"{path}\n" for path in run_files), encoding="utf-8")
         command = [
-            "qsub",
+            qsub,
             "-terse",
             "-q",
             scheduler["queue"],
@@ -280,6 +290,7 @@ def main(argv: list[str] | None = None) -> int:
         "--check-archive", action="store_true", help="Check archive metadata during a dry run"
     )
     parser.add_argument("--submit", action="store_true", help="Submit the array to Grid Engine")
+    parser.add_argument("--status", action="store_true", help="List your active Grid Engine jobs")
     parser.add_argument(
         "--refresh-batch", type=Path, help="Refresh unresolved dates in an existing batch YAML"
     )
@@ -288,7 +299,14 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--through must be on or after --start")
     if args.refresh_batch is not None and (args.submit or args.check_archive):
         parser.error("--refresh-batch is a standalone action")
+    if args.status and (args.submit or args.check_archive or args.refresh_batch is not None):
+        parser.error("--status is a standalone action")
     try:
+        if args.status:
+            scheduler = read_yaml(GRID_ENGINE)
+            qstat, environment = scheduler_command(scheduler["settings"], "qstat")
+            username = pwd.getpwuid(os.getuid()).pw_name
+            return subprocess.run([qstat, "-u", username], env=environment, check=False).returncode
         if args.refresh_batch is not None:
             refresh_batch(args.refresh_batch)
             return 0

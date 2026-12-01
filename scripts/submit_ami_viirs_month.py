@@ -20,7 +20,6 @@ from sarb_aod.config.loader import PROFILE_ENV, read_yaml, resolve_raw
 from sarb_aod.config.schema import RunConfig
 from sarb_aod.errors import ConfigurationError
 from sarb_aod.paths import output_path
-from sarb_aod.pipeline import discover_granules, stream_recipes
 
 REPO = Path(__file__).resolve().parents[1]
 PROFILE = "ami-viirs-noaa20-ceres"
@@ -30,6 +29,8 @@ GRID_ENGINE = REPO / "config/ami_grid_engine.yaml"
 
 def archive_gaps(config: RunConfig) -> list[str]:
     """Check the same daily granule coverage that the gridding workers require."""
+    from sarb_aod.pipeline import discover_granules, stream_recipes
+
     recipes = stream_recipes(config)
     gaps = []
     for day in config.period.days():
