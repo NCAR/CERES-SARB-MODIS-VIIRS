@@ -163,8 +163,15 @@ manifest and `archive-gaps.txt` are in the submission directory.
 /CERES/sarb/dfillmor/MODIS_VIIRS/logs/viirs_noaa20_db002_dt021_or_002_l2_202204_202605_f09_3hr_gls_rho05_ceres/submit-20261130T235203Z-fsn_ct4r
 ```
 
-Check the array's accounting and monthly metrics before treating the record
-as complete.
+Check for the expected published files from the AMI checkout.
+
+```bash
+cd "$HOME/CERES-SARB-MODIS-VIIRS"
+"$HOME/miniforge3/envs/sarb-aod/bin/python" scripts/check_ami_viirs_backfill.py
+```
+
+The script reports how many of the 12,176 expected files are present and
+lists up to ten dates with missing or empty files.
 
 ## September 2020 NOAA-20-only gridding
 
