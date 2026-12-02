@@ -173,6 +173,30 @@ cd "$HOME/CERES-SARB-MODIS-VIIRS"
 The script reports how many of the 12,176 expected files are present and
 lists up to ten dates with missing or empty files.
 
+### Published files and bundle
+
+The December 1, 2026 AMI check at `7d62942` found **12,128 of 12,176**
+expected files. All eight three-hour windows were missing on each of these
+six UTC dates, for 48 missing files.
+
+- 2024-06-21
+- 2024-12-12
+- 2024-12-13
+- 2025-03-31
+- 2025-04-12
+- 2025-12-14
+
+Bundle the available April 2022–May 2026 files on AMI.
+
+```bash
+cd "$HOME/CERES-SARB-MODIS-VIIRS"
+./scripts/bundle_ami_viirs_backfill.sh /CERES/sarb/dfillmor
+```
+
+The script creates
+`/CERES/sarb/dfillmor/VIIRS_NOAA20_20220401-20260531.tar` and preserves
+the `VIIRS/YYYY/MM/DD/` paths inside the archive.
+
 ## September 2020 NOAA-20-only gridding
 
 `config/runs/viirs_noaa20_c2_l2_202009_f09_3hr_gls_rho05.yaml` selects only
